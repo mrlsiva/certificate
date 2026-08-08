@@ -1,0 +1,148 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreExamRequest;
+use App\Http\Requests\Admin\UpdateExamRequest;
+use App\Models\Certificate;
+use App\Models\Exam;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+use Yajra\DataTables\Facades\DataTables;
+
+class ExamController extends Controller
+{
+    public function index(Request $request): View|JsonResponse
+    {
+        if ($request->ajax()) {
+            $exams = Exam::with('certificate')->select('exams.*');
+
+            return DataTables::of($exams)
+                ->addColumn('certificate', fn (Exam $exam) => $exam->certificate?->name)
+                ->addColumn('price', fn (Exam $exam) => number_format((float) $exam->discounted_price, 2).' <span class="text-muted text-decoration-line-through">'.number_format((float) $exam->actual_price, 2).'</span>')
+                ->addColumn('action', fn (Exam $exam) => view('admin.exams.partials.actions', compact('exam'))->render())
+                ->rawColumns(['price', 'action'])
+                ->toJson();
+        }
+
+        return view('admin.exams.index');
+    }
+
+    public function create(): View
+    {
+        $certificates = Certificate::ordered()->get();
+
+        return view('admin.exams.create', compact('certificates'));
+    }
+
+    public function store(StoreExamRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $data['status'] = $request->boolean('status');
+        $sections = $data['sections'] ?? [];
+        $questions = $data['questions'] ?? [];
+        unset($data['sections'], $data['questions']);
+
+        DB::transaction(function () use ($data, $sections, $questions) {
+            $exam = Exam::create($data);
+
+            foreach (array_values($sections) as $order => $section) {
+                $exam->sections()->create([
+                    'title' => $section['title'],
+                    'description' => $section['description'] ?? null,
+                    'sort_order' => $order,
+                ]);
+            }
+
+            foreach (array_values($questions) as $order => $question) {
+                $exam->questions()->create([
+                    'question' => $question['question'],
+                    'answer' => $question['answer'] ?? null,
+                    'sort_order' => $order,
+                ]);
+            }
+        });
+
+        return redirect()->route('admin.exams.index')->with('success', 'Exam created successfully.');
+    }
+
+    public function edit(Exam $exam): View
+    {
+        $certificates = Certificate::ordered()->get();
+        $exam->load('sections', 'questions');
+
+        return view('admin.exams.edit', compact('exam', 'certificates'));
+    }
+
+    public function update(UpdateExamRequest $request, Exam $exam): RedirectResponse
+    {
+        $data = $request->validated();
+        $data['status'] = $request->boolean('status');
+        $sections = $data['sections'] ?? [];
+        $questions = $data['questions'] ?? [];
+        unset($data['sections'], $data['questions']);
+
+        DB::transaction(function () use ($data, $sections, $questions, $exam) {
+            $exam->update($data);
+
+            $keepSectionIds = [];
+
+            foreach (array_values($sections) as $order => $section) {
+                $sectionModel = $exam->sections()->updateOrCreate(
+                    ['id' => $section['id'] ?? null],
+                    [
+                        'title' => $section['title'],
+                        'description' => $section['description'] ?? null,
+                        'sort_order' => $order,
+                    ]
+                );
+                $keepSectionIds[] = $sectionModel->id;
+            }
+
+            $exam->sections()->whereNotIn('id', $keepSectionIds)->delete();
+
+            $keepQuestionIds = [];
+
+            foreach (array_values($questions) as $order => $question) {
+                $questionModel = $exam->questions()->updateOrCreate(
+                    ['id' => $question['id'] ?? null],
+                    [
+                        'question' => $question['question'],
+                        'answer' => $question['answer'] ?? null,
+                        'sort_order' => $order,
+                    ]
+                );
+                $keepQuestionIds[] = $questionModel->id;
+            }
+
+            $exam->questions()->whereNotIn('id', $keepQuestionIds)->delete();
+        });
+
+        return redirect()->route('admin.exams.index')->with('success', 'Exam updated successfully.');
+    }
+
+    public function destroy(Exam $exam): RedirectResponse
+    {
+        $exam->delete();
+
+        return redirect()->route('admin.exams.index')->with('success', 'Exam deleted successfully.');
+    }
+
+    public function toggleStatus(Exam $exam): JsonResponse
+    {
+        $exam->update(['status' => ! $exam->status]);
+
+        return response()->json(['status' => $exam->status]);
+    }
+
+    public function byCertificate(Certificate $certificate): JsonResponse
+    {
+        return response()->json(
+            $certificate->exams()->select('id', 'title')->orderBy('title')->get()
+        );
+    }
+}
