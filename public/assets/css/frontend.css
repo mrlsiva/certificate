@@ -1056,3 +1056,42 @@ footer.site-footer a:hover {
 .site-logo { height: 44px; width: auto; display: block; }
 .site-logo-footer { height: 44px; width: auto; display: block; margin-bottom: .25rem; }
 @media (max-width: 575.98px) { .site-logo { height: 36px; } }
+
+/* Multiple-answer questions */
+.quiz-choose {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--brand-primary);
+    background: #eef0fd;
+    border-radius: 2rem;
+    padding: .25rem .8rem;
+    margin-bottom: .85rem;
+}
+
+.quiz-radio.quiz-check { border-radius: .3rem; }
+
+.quiz-radio.quiz-check:checked {
+    box-shadow: none;
+    background: var(--brand-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 80% no-repeat;
+}
+
+.quiz-option.is-correct .quiz-radio.quiz-check:checked { background-color: #16a34a; }
+.quiz-option.is-wrong .quiz-radio.quiz-check:checked { background-color: #dc2626; }
+
+.quiz-option.is-maxed { opacity: .55; cursor: not-allowed; }
+.quiz-option.is-maxed:hover { border-color: #e5e7eb; background: #fff; }
+
+[data-correct] .quiz-answer-chip + .quiz-answer-chip { margin-left: .3rem; }
+
+/* Keep the tick visible on submitted checkboxes (overrides the radio fill rule above) */
+.quiz-option.is-correct .quiz-radio.quiz-check:checked,
+.quiz-option.is-wrong .quiz-radio.quiz-check:checked {
+    box-shadow: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 d=%27M3.5 8.5l3 3 6-7%27/%3E%3C/svg%3E");
+    background-position: center;
+    background-size: 80%;
+    background-repeat: no-repeat;
+}

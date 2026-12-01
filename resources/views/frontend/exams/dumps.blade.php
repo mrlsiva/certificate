@@ -35,8 +35,9 @@
                         <div class="quiz-body">
                             <div class="quiz-question" data-q-text></div>
 
+                            <div class="quiz-choose" data-choose-hint hidden></div>
                             <fieldset class="quiz-options" data-q-options>
-                                <legend class="visually-hidden">Choose one answer</legend>
+                                <legend class="visually-hidden">Answer options</legend>
                             </fieldset>
 
                             <div class="quiz-feedback" data-feedback hidden></div>
@@ -58,7 +59,7 @@
                                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2" data-correct-row>
                                     <div>
                                         <span class="quiz-panel-label">Correct answer</span>
-                                        <span class="quiz-answer-chip" data-correct></span>
+                                        <span data-correct></span>
                                     </div>
                                     <small class="text-muted" data-vote-summary></small>
                                 </div>
@@ -165,42 +166,57 @@
                 renderScore();
             }
 
+            var NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+
+            function picks(s) { return s.selected || s.pick || []; }
+            function listText(arr) { return arr.length ? arr.join(', ') : '-'; }
+
             function renderOptions() {
                 var q = current(), s = st(q), box = $('data-q-options'), submit = $('data-submit');
                 box.querySelectorAll('.quiz-option').forEach(function (n) { n.remove(); });
 
+                var hint = $('data-choose-hint');
+                hint.hidden = !q.has_options;
                 box.hidden = !q.has_options;
                 submit.hidden = !q.has_options;
                 if (!q.has_options) return;
 
-                var r = s.result, locked = !!r;
-                submit.disabled = locked || !s.pick || s.pending;
+                hint.textContent = q.multiple
+                    ? 'Choose ' + (NUMBER_WORDS[q.required] || q.required) + ' answers'
+                    : 'Choose one answer';
+
+                var r = s.result, locked = !!r, chosen = picks(s);
+                var correct = r ? (r.correct_options || []) : [];
+                var mostVoted = r && r.most_voted ? r.most_voted.split('') : [];
+                submit.disabled = locked || chosen.length !== q.required || s.pending;
                 submit.hidden = locked;
 
                 Object.keys(q.options).forEach(function (key) {
                     var label = el('label', 'quiz-option');
-                    var input = el('input', 'quiz-radio');
-                    input.type = 'radio';
+                    var input = el('input', q.multiple ? 'quiz-radio quiz-check' : 'quiz-radio');
+                    input.type = q.multiple ? 'checkbox' : 'radio';
                     input.name = 'quiz-answer';
                     input.value = key;
-                    input.checked = (s.selected || s.pick) === key;
-                    input.disabled = locked;
+                    input.checked = chosen.indexOf(key) !== -1;
+                    // Multiple answers: stop ticking more than required.
+                    input.disabled = locked || (q.multiple && !input.checked && chosen.length >= q.required);
 
                     var letter = el('span', 'quiz-letter', key);
                     var text = el('span', 'quiz-option-text', q.options[key]);
                     var meta = el('span', 'quiz-option-meta');
 
                     if (input.checked) label.classList.add('is-picked');
+                    if (input.disabled && !locked) label.classList.add('is-maxed');
                     if (locked) {
                         label.classList.add('is-locked');
-                        if (key === r.correct_option) {
+                        if (correct.indexOf(key) !== -1) {
                             label.classList.add('is-correct');
                             meta.appendChild(icon('fa-solid fa-circle-check text-success'));
-                        } else if (key === s.selected) {
+                        } else if (input.checked && s.selected) {
                             label.classList.add('is-wrong');
                             meta.appendChild(icon('fa-solid fa-circle-xmark text-danger'));
                         }
-                        if (key === r.most_voted) meta.insertBefore(el('span', 'badge text-bg-success quiz-badge', 'Most Voted'), meta.firstChild);
+                        if (mostVoted.indexOf(key) !== -1) meta.insertBefore(el('span', 'badge text-bg-success quiz-badge', 'Most Voted'), meta.firstChild);
                     }
 
                     label.appendChild(input);
@@ -223,9 +239,10 @@
                 box.appendChild(icon(ok ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark'));
                 var msg = el('span');
                 msg.appendChild(el('strong', null, ok ? 'Correct! ' : 'Incorrect. '));
+                var correctList = s.result.correct_options || [];
                 msg.appendChild(document.createTextNode(ok
                     ? 'Nice work.'
-                    : 'You chose ' + s.selected + '. The correct answer is ' + s.result.correct_option + '.'));
+                    : 'You chose ' + listText(s.selected) + '. The correct answer' + (correctList.length > 1 ? 's are ' : ' is ') + listText(correctList) + '.'));
                 box.appendChild(msg);
             }
 
@@ -235,8 +252,11 @@
                 box.hidden = !(s.solutionOpen && r);
                 if (box.hidden) return;
 
-                $('data-correct-row').hidden = !r.correct_option;
-                $('data-correct').textContent = r.correct_option || '';
+                var correctList = r.correct_options || [];
+                $('data-correct-row').hidden = correctList.length === 0;
+                var chips = $('data-correct');
+                chips.innerHTML = '';
+                correctList.forEach(function (letter) { chips.appendChild(el('span', 'quiz-answer-chip', letter)); });
                 $('data-vote-summary').textContent = r.most_voted
                     ? 'Community vote currently supports Answer ' + r.most_voted
                     : 'No community votes yet';
@@ -250,7 +270,7 @@
                     var row = el('div', 'vote-row');
                     row.appendChild(el('span', 'vote-label', key));
                     var track = el('div', 'vote-track');
-                    var bar = el('div', 'vote-bar' + (key === r.correct_option ? ' is-correct' : ''));
+                    var bar = el('div', 'vote-bar' + (key === correctList.join('') ? ' is-correct' : ''));
                     bar.style.width = Math.max(pct, 2) + '%';
                     track.appendChild(bar);
                     row.appendChild(track);
@@ -270,7 +290,7 @@
                 var q = current(), s = st(q), box = $('data-discussion');
                 box.hidden = !s.discussionOpen;
                 var voteNote = $('data-comment-vote');
-                if (voteNote) voteNote.textContent = s.selected ? 'Your selected answer: ' + s.selected : '';
+                if (voteNote) voteNote.textContent = s.selected ? 'Your selected answer: ' + s.selected.join('') : '';
                 if (box.hidden) return;
 
                 var list = $('data-comments');
@@ -314,23 +334,30 @@
 
             $('data-q-options').addEventListener('change', function (e) {
                 if (!e.target.classList.contains('quiz-radio')) return;
-                st(current()).pick = e.target.value;
+                var q = current(), s = st(q), key = e.target.value;
+                if (q.multiple) {
+                    var pick = (s.pick || []).filter(function (k) { return k !== key; });
+                    if (e.target.checked) pick.push(key);
+                    s.pick = pick.sort();
+                } else {
+                    s.pick = [key];
+                }
                 renderOptions();
-                var picked = root.querySelector('.quiz-radio:checked');
-                if (picked) picked.focus();
+                var again = root.querySelector('.quiz-radio[value="' + key + '"]');
+                if (again) again.focus();
             });
 
             $('data-submit').addEventListener('click', function () {
                 var q = current(), s = st(q);
-                if (!s.pick || s.result || s.pending) return;
+                if (!s.pick || s.pick.length !== q.required || s.result || s.pending) return;
                 s.pending = true;
                 renderOptions();
                 api(q.answer_url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ option: s.pick })
+                    body: JSON.stringify({ options: s.pick })
                 }).then(function (data) {
-                    s.selected = s.pick;
+                    s.selected = data.selected || s.pick;
                     s.result = data;
                     s.solutionOpen = true;
                 }).catch(function (e) {
@@ -380,7 +407,7 @@
                     api(q.comments_url, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ body: body, selected_option: s.selected || null })
+                        body: JSON.stringify({ body: body, selected_option: s.selected ? s.selected.join('') : null })
                     }).then(function (data) {
                         textarea.value = '';
                         s.comments = [data.comment].concat(s.comments || []);

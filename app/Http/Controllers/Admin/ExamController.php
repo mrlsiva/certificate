@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreExamRequest;
 use App\Http\Requests\Admin\UpdateExamRequest;
 use App\Models\Certificate;
 use App\Models\Exam;
+use App\Models\ExamQuestion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -133,24 +134,36 @@ class ExamController extends Controller
 
     private function questionAttributes(array $question, int $order): array
     {
-        $optionsBlank = blank($question['option_a'] ?? null) && blank($question['option_b'] ?? null)
-            && blank($question['option_c'] ?? null) && blank($question['option_d'] ?? null);
+        $options = array_values(array_filter(
+            array_map(fn ($o) => trim((string) $o), (array) ($question['options'] ?? [])),
+            'strlen'
+        ));
+        $correct = (array) ($question['correct_options'] ?? []);
+        $multiple = filter_var($question['is_multiple'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
-        // Options pasted into the question text ("A. ... B. ... C. ... D. ...") get split into the option fields.
-        if ($optionsBlank && ($parsed = \App\Models\ExamQuestion::extractEmbeddedOptions($question['question'], $question['answer'] ?? null))) {
-            $parsed['correct_option'] = ($question['correct_option'] ?? null) ?: $parsed['correct_option'];
-            $parsed['answer'] = array_key_exists('answer', $parsed) ? $parsed['answer'] : ($question['answer'] ?? null);
-            $question = array_merge($question, $parsed);
+        // Options pasted into the question text ("A. ... B. ... C. ...") get split into the option list.
+        if (! $options && ($parsed = ExamQuestion::extractEmbeddedOptions($question['question'], $question['answer'] ?? null))) {
+            $question['question'] = $parsed['question'];
+            $options = $parsed['options'];
+            $correct = $correct ?: (array) $parsed['correct_options'];
+            $multiple = $multiple || $parsed['is_multiple'];
+            if (array_key_exists('answer', $parsed)) {
+                $question['answer'] = $parsed['answer'];
+            }
         }
+
+        $correct = array_values(array_intersect(
+            array_unique(array_map('strtoupper', $correct)),
+            array_slice(ExamQuestion::LETTERS, 0, count($options))
+        ));
+        sort($correct);
 
         return [
             'question' => $question['question'],
             'topic' => $question['topic'] ?? null,
-            'option_a' => $question['option_a'] ?? null,
-            'option_b' => $question['option_b'] ?? null,
-            'option_c' => $question['option_c'] ?? null,
-            'option_d' => $question['option_d'] ?? null,
-            'correct_option' => $question['correct_option'] ?? null,
+            'options' => $options ?: null,
+            'correct_options' => $correct ?: null,
+            'is_multiple' => $options && $multiple,
             'answer' => $this->cleanExplanation($question['answer'] ?? null),
             'sort_order' => $order,
         ];

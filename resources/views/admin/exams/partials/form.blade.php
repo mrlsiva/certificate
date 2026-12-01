@@ -9,7 +9,7 @@
     $questionsData = old('questions');
     if (is_null($questionsData)) {
         $questionsData = isset($exam)
-            ? $exam->questions->map(fn ($q) => $q->only(['id', 'question', 'topic', 'option_a', 'option_b', 'option_c', 'option_d', 'correct_option', 'answer']))->toArray()
+            ? $exam->questions->map(fn ($q) => $q->only(['id', 'question', 'topic', 'options', 'correct_options', 'is_multiple', 'answer']))->toArray()
             : [];
     }
 @endphp
@@ -261,7 +261,8 @@
         });
 
         var questionEditors = {};
-        var questionIndex = {{ count($questionsData) }};
+        // Next free index (old() input can have gaps after questions were removed).
+        var questionIndex = {{ $questionsData ? max(array_map('intval', array_keys($questionsData))) + 1 : 0 }};
 
         function bindQuestionEditor(textarea) {
             if (!textarea || textarea.dataset.ckeditorInitialized) return;
@@ -281,10 +282,98 @@
             clone.querySelectorAll('[name]').forEach(function (el) {
                 el.name = el.name.replace('__INDEX__', idx);
             });
+            clone.querySelectorAll('[id*="__INDEX__"]').forEach(function (el) { el.id = el.id.replace('__INDEX__', idx); });
+            clone.querySelectorAll('[for*="__INDEX__"]').forEach(function (el) { el.htmlFor = el.htmlFor.replace('__INDEX__', idx); });
+            clone.querySelectorAll('[data-index="__INDEX__"]').forEach(function (el) { el.dataset.index = idx; });
             var textarea = clone.querySelector('.question-editor');
             textarea.id = 'question-editor-' + idx;
-            document.getElementById('questions-container').appendChild(clone);
+            var container = document.getElementById('questions-container');
+            container.appendChild(clone);
+            refreshOptions(container.lastElementChild.querySelector('.options-editor'));
             bindQuestionEditor(document.getElementById('question-editor-' + idx));
+        });
+
+        // ---- Options editor: add/remove rows, single vs multiple answers ----
+        var LETTERS = @json(\App\Models\ExamQuestion::LETTERS);
+        var MIN_OPTIONS = {{ \App\Models\ExamQuestion::MIN_OPTIONS }};
+        var MAX_OPTIONS = {{ \App\Models\ExamQuestion::MAX_OPTIONS }};
+        var NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+
+        function refreshOptions(editor) {
+            if (!editor) return;
+            var multiple = editor.querySelector('.multiple-toggle').checked;
+            var rows = editor.querySelectorAll('.option-row');
+
+            // Read ticks before switching input types: radios in one group untick each other.
+            var ticks = Array.prototype.map.call(rows, function (row) { return row.querySelector('.correct-marker').checked; });
+            // Single answer keeps only the first ticked option.
+            var firstTick = ticks.indexOf(true);
+
+            rows.forEach(function (row, j) {
+                var letter = LETTERS[j];
+                var marker = row.querySelector('.correct-marker');
+                marker.type = multiple ? 'checkbox' : 'radio';
+                marker.value = letter;
+                row.querySelector('.option-letter').textContent = letter;
+                row.querySelector('input[type="text"]').placeholder = 'Option ' + letter;
+                row.querySelector('.remove-option').disabled = rows.length <= MIN_OPTIONS;
+            });
+
+            rows.forEach(function (row, j) {
+                row.querySelector('.correct-marker').checked = multiple ? ticks[j] : j === firstTick;
+            });
+
+            editor.querySelector('.add-option').disabled = rows.length >= MAX_OPTIONS;
+            editor.querySelector('.options-hint').textContent = multiple ? '(tick every correct answer)' : '(select the one correct answer)';
+
+            var ticked = editor.querySelectorAll('.correct-marker:checked').length;
+            var summary = editor.querySelector('.multi-summary');
+            if (!multiple) {
+                summary.textContent = 'Customer picks 1 answer (radio buttons).';
+            } else if (ticked >= 2) {
+                summary.textContent = 'Customer must choose ' + (NUMBER_WORDS[ticked] || ticked) + ' answers (checkboxes).';
+            } else {
+                summary.textContent = 'Tick at least two correct answers.';
+            }
+        }
+
+        document.querySelectorAll('.options-editor').forEach(refreshOptions);
+
+        document.getElementById('questions-container').addEventListener('click', function (e) {
+            var add = e.target.closest('.add-option');
+            var remove = e.target.closest('.remove-option');
+            if (!add && !remove) return;
+            var editor = e.target.closest('.options-editor');
+            var rowsBox = editor.querySelector('.option-rows');
+
+            if (add) {
+                var rows = rowsBox.querySelectorAll('.option-row');
+                if (rows.length >= MAX_OPTIONS) return;
+                var idx = editor.dataset.index;
+                var multiple = editor.querySelector('.multiple-toggle').checked;
+                var row = document.createElement('div');
+                row.className = 'input-group mb-2 option-row';
+                row.innerHTML =
+                    '<label class="input-group-text gap-2" title="Mark as a correct answer">' +
+                        '<input type="' + (multiple ? 'checkbox' : 'radio') + '" class="form-check-input mt-0 correct-marker" name="questions[' + idx + '][correct_options][]" value="">' +
+                        '<strong class="option-letter"></strong>' +
+                    '</label>' +
+                    '<input type="text" name="questions[' + idx + '][options][]" class="form-control">' +
+                    '<button type="button" class="btn btn-outline-secondary remove-option" title="Remove option"><i class="fa-solid fa-xmark"></i></button>';
+                rowsBox.appendChild(row);
+                refreshOptions(editor);
+                row.querySelector('input[type="text"]').focus();
+            } else {
+                if (rowsBox.querySelectorAll('.option-row').length <= MIN_OPTIONS) return;
+                remove.closest('.option-row').remove();
+                refreshOptions(editor);
+            }
+        });
+
+        document.getElementById('questions-container').addEventListener('change', function (e) {
+            if (e.target.classList.contains('multiple-toggle') || e.target.classList.contains('correct-marker')) {
+                refreshOptions(e.target.closest('.options-editor'));
+            }
         });
 
         document.getElementById('questions-container').addEventListener('click', function (e) {

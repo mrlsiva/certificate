@@ -11,17 +11,20 @@ class ExamQuestion extends Model
 {
     use HasFactory;
 
-    public const OPTION_KEYS = ['A', 'B', 'C', 'D'];
+    /** Options are lettered by position: first option is A, second B, ... */
+    public const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+    public const MIN_OPTIONS = 2;
+
+    public const MAX_OPTIONS = 8;
 
     protected $fillable = [
         'exam_id',
         'question',
         'topic',
-        'option_a',
-        'option_b',
-        'option_c',
-        'option_d',
-        'correct_option',
+        'options',
+        'correct_options',
+        'is_multiple',
         'answer',
         'sort_order',
     ];
@@ -30,6 +33,9 @@ class ExamQuestion extends Model
     {
         return [
             'sort_order' => 'integer',
+            'options' => 'array',
+            'correct_options' => 'array',
+            'is_multiple' => 'boolean',
         ];
     }
 
@@ -49,95 +55,59 @@ class ExamQuestion extends Model
     }
 
     /**
-     * Non-empty options keyed by letter, e.g. ['A' => '...', 'B' => '...'].
+     * Options keyed by letter, e.g. ['A' => '...', 'B' => '...'].
      */
-    public function options(): array
+    public function lettered(): array
     {
-        $options = [];
-
-        foreach (self::OPTION_KEYS as $key) {
-            $value = $this->{'option_'.strtolower($key)};
-            if (filled($value)) {
-                $options[$key] = $value;
-            }
-        }
-
-        return $options;
-    }
-
-    /**
-     * Split a question whose text contains its options inline ("...\nA. foo\nB. bar\nC. baz\nD. qux")
-     * into separate fields, and work out the correct letter from the answer text ("C. baz" or "baz").
-     * Returns null when the text does not contain exactly options A-D in order.
-     */
-    public static function extractEmbeddedOptions(string $question, ?string $answer): ?array
-    {
-        $text = str_replace(["\r\n", "\r"], "\n", $question);
-
-        // Match any lettered line so 5+ option questions (A-E, "Choose two") are rejected rather than mangled.
-        if (! preg_match_all('/^[ \t]*([A-H])[.)][ \t]+/m', $text, $marks, PREG_OFFSET_CAPTURE)
-            || array_column($marks[1], 0) !== self::OPTION_KEYS) {
-            return null;
-        }
-
-        $result = ['question' => trim(substr($text, 0, $marks[0][0][1]))];
-        if ($result['question'] === '') {
-            return null;
-        }
-
-        foreach (self::OPTION_KEYS as $i => $letter) {
-            $start = $marks[0][$i][1] + strlen($marks[0][$i][0]);
-            $end = $marks[0][$i + 1][1] ?? strlen($text);
-            $option = self::squish(substr($text, $start, $end - $start));
-            // Text copied from dump sites often carries a "Most Voted" badge label.
-            $result['option_'.strtolower($letter)] = trim(preg_replace('/\s*Most Voted$/i', '', $option));
-        }
-
-        $plainAnswer = self::squish(html_entity_decode(strip_tags((string) $answer), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-        $result['correct_option'] = null;
-
-        if (preg_match('/^([A-D])[.)](\s|$)/', $plainAnswer, $m)) {
-            $result['correct_option'] = $m[1];
-        } else {
-            foreach (self::OPTION_KEYS as $letter) {
-                if (self::sameText($plainAnswer, $result['option_'.strtolower($letter)])) {
-                    $result['correct_option'] = $letter;
-                }
-            }
-        }
-
-        // If the answer only repeats the correct option, drop it so it isn't shown as an "explanation".
-        if ($result['correct_option']) {
-            $correctText = $result['option_'.strtolower($result['correct_option'])];
-            $answerWithoutLetter = preg_replace('/^[A-D][.)]\s*/', '', $plainAnswer);
-            if (self::sameText($answerWithoutLetter, $correctText)) {
-                $result['answer'] = null;
+        $result = [];
+        foreach (array_values($this->options ?? []) as $i => $text) {
+            if (isset(self::LETTERS[$i])) {
+                $result[self::LETTERS[$i]] = $text;
             }
         }
 
         return $result;
     }
 
-    private static function squish(string $value): string
+    /** Correct letters that point at an existing option, sorted: ['A', 'E']. */
+    public function correctLetters(): array
     {
-        // \s with /u also covers non-breaking spaces left by the editor (&nbsp;).
-        return trim(preg_replace('/\s+/u', ' ', $value));
+        $valid = array_keys($this->lettered());
+        $letters = array_values(array_intersect(array_unique($this->correct_options ?? []), $valid));
+        sort($letters);
+
+        return $letters;
     }
 
-    private static function sameText(string $a, string $b): bool
+    /** "AE" style key used to compare answers and group votes. */
+    public function correctKey(): string
     {
-        $normalize = fn ($s) => rtrim(mb_strtolower(trim($s)), '. ');
+        return implode('', $this->correctLetters());
+    }
 
-        return $normalize($a) !== '' && $normalize($a) === $normalize($b);
+    /** How many options the customer must pick. */
+    public function requiredSelections(): int
+    {
+        return $this->is_multiple ? max(count($this->correctLetters()), 1) : 1;
     }
 
     public function hasOptions(): bool
     {
-        return count($this->options()) >= 2 && filled($this->correct_option);
+        return count($this->lettered()) >= self::MIN_OPTIONS && $this->correctLetters() !== [];
+    }
+
+    /** Normalise picked letters to a sorted key, e.g. ['E', 'A'] => "AE". */
+    public static function selectionKey(array $letters): string
+    {
+        $letters = array_values(array_unique(array_map('strtoupper', $letters)));
+        sort($letters);
+
+        return implode('', $letters);
     }
 
     /**
-     * Community vote distribution: ['A' => ['count' => 3, 'percent' => 60], ...] sorted by count desc.
+     * Community vote distribution keyed by answer ("A" or "AE"), sorted by count desc:
+     * ['A' => ['count' => 3, 'percent' => 60], ...].
      */
     public function voteDistribution(): array
     {
@@ -160,5 +130,100 @@ class ExamQuestion extends Model
         }
 
         return $distribution;
+    }
+
+    /**
+     * Split a question whose text contains its options inline ("...\nA. foo\nB. bar\nC. baz")
+     * into separate fields, and work out the correct letter(s) from the answer text
+     * ("C. baz", or "A. foo<br>E. qux" for multiple answers).
+     * Returns null when the text has no A, B, ... options in order (2-8 of them).
+     */
+    public static function extractEmbeddedOptions(string $question, ?string $answer): ?array
+    {
+        $text = str_replace(["\r\n", "\r"], "\n", $question);
+
+        if (! preg_match_all('/^[ \t]*([A-H])[.)][ \t]+/m', $text, $marks, PREG_OFFSET_CAPTURE)) {
+            return null;
+        }
+
+        $found = array_column($marks[1], 0);
+        $count = count($found);
+        if ($count < self::MIN_OPTIONS || $found !== array_slice(self::LETTERS, 0, $count)) {
+            return null;
+        }
+
+        $stem = trim(substr($text, 0, $marks[0][0][1]));
+        if ($stem === '') {
+            return null;
+        }
+
+        $options = [];
+        foreach ($found as $i => $letter) {
+            $start = $marks[0][$i][1] + strlen($marks[0][$i][0]);
+            $end = $marks[0][$i + 1][1] ?? strlen($text);
+            $option = self::squish(substr($text, $start, $end - $start));
+            // Text copied from dump sites often carries a "Most Voted" badge label.
+            $options[] = trim(preg_replace('/\s*Most Voted$/i', '', $option));
+        }
+
+        // Answer: one letter per line/item, e.g. "A. foo" or "A. foo<br>E. qux" or "<li>C. ..</li><li>D. ..</li>".
+        $answerText = preg_replace('/<\s*(br|\/p|\/li|\/div)\b[^>]*>/i', "\n", (string) $answer);
+        $answerText = html_entity_decode(strip_tags($answerText), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $answerLines = array_values(array_filter(array_map([self::class, 'squish'], explode("\n", $answerText)), 'strlen'));
+
+        $correct = [];
+        $onlyRepeatsOptions = $answerLines !== [];
+        foreach ($answerLines as $line) {
+            if (preg_match('/^([A-H])[.)](\s|$)/', $line, $m) && in_array($m[1], $found, true)) {
+                $correct[] = $m[1];
+                $rest = preg_replace('/^[A-H][.)]\s*/', '', $line);
+                if ($rest !== '' && ! self::sameText($rest, $options[array_search($m[1], self::LETTERS, true)])) {
+                    $onlyRepeatsOptions = false;
+                }
+
+                continue;
+            }
+
+            $matched = false;
+            foreach ($options as $i => $optionText) {
+                if (self::sameText($line, $optionText)) {
+                    $correct[] = self::LETTERS[$i];
+                    $matched = true;
+                }
+            }
+            if (! $matched) {
+                $onlyRepeatsOptions = false;
+            }
+        }
+
+        $correct = array_values(array_unique($correct));
+        sort($correct);
+
+        $result = [
+            'question' => $stem,
+            'options' => $options,
+            'correct_options' => $correct ?: null,
+            'is_multiple' => count($correct) > 1 || (bool) preg_match('/\(\s*choose\s+(two|three|four|\d)\s*\.?\s*\)/i', $stem),
+        ];
+
+        // If the answer only repeats the correct option(s), drop it so it isn't shown as an "explanation".
+        if ($correct && $onlyRepeatsOptions) {
+            $result['answer'] = null;
+        }
+
+        return $result;
+    }
+
+    private static function squish(string $value): string
+    {
+        // \s with /u also covers non-breaking spaces left by the editor (&nbsp;).
+        return trim(preg_replace('/\s+/u', ' ', $value));
+    }
+
+    private static function sameText(string $a, string $b): bool
+    {
+        $normalize = fn ($s) => rtrim(mb_strtolower(trim($s)), '. ');
+
+        return $normalize($a) !== '' && $normalize($a) === $normalize($b);
     }
 }

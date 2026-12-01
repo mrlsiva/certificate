@@ -59,8 +59,10 @@ class ExamController extends Controller
                 'id' => $q->id,
                 'question' => $q->question,
                 'topic' => $q->topic,
-                'options' => $q->options(),
+                'options' => $q->lettered(),
                 'has_options' => $q->hasOptions(),
+                'multiple' => $q->hasOptions() && $q->is_multiple,
+                'required' => $q->hasOptions() ? $q->requiredSelections() : 0,
                 'comments_count' => $q->comments_count,
                 'answer_url' => route('exams.questions.answer', [$exam, $q]),
                 'solution_url' => route('exams.questions.solution', [$exam, $q]),
@@ -74,9 +76,16 @@ class ExamController extends Controller
     {
         abort_unless($exam->status && $question->hasOptions(), 404);
 
+        $required = $question->requiredSelections();
+
         $data = $request->validate([
-            'option' => ['required', Rule::in(array_keys($question->options()))],
+            'options' => ['required', 'array', 'size:'.$required],
+            'options.*' => ['required', 'distinct', Rule::in(array_keys($question->lettered()))],
+        ], [
+            'options.size' => $required === 1 ? 'Choose one answer.' : 'Choose exactly '.$required.' answers.',
         ]);
+
+        $selected = ExamQuestion::selectionKey($data['options']);
 
         $customerId = Auth::guard('customer')->id();
 
@@ -84,12 +93,12 @@ class ExamController extends Controller
             $customerId
                 ? ['exam_question_id' => $question->id, 'customer_id' => $customerId]
                 : ['exam_question_id' => $question->id, 'session_id' => $request->session()->getId()],
-            ['selected_option' => $data['option']]
+            ['selected_option' => $selected]
         );
 
         return response()->json($this->solutionPayload($question) + [
-            'selected' => $data['option'],
-            'is_correct' => $data['option'] === $question->correct_option,
+            'selected' => str_split($selected),
+            'is_correct' => $selected === $question->correctKey(),
         ]);
     }
 
@@ -117,7 +126,7 @@ class ExamController extends Controller
 
         $data = $request->validate([
             'body' => ['required', 'string', 'max:2000'],
-            'selected_option' => ['nullable', Rule::in(ExamQuestion::OPTION_KEYS)],
+            'selected_option' => ['nullable', 'string', 'regex:/^[A-H]{1,8}$/'],
         ]);
 
         $comment = $question->comments()->create([
@@ -136,7 +145,7 @@ class ExamController extends Controller
         $distribution = $question->voteDistribution();
 
         return [
-            'correct_option' => $question->correct_option,
+            'correct_options' => $question->correctLetters(),
             'explanation' => $question->answer,
             'distribution' => $distribution,
             'most_voted' => array_key_first($distribution),

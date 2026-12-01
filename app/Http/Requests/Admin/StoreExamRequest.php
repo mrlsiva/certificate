@@ -28,7 +28,9 @@ class StoreExamRequest extends FormRequest
 
     public function rules(): array
     {
-        return $this->questionRules() + [
+        // Base rules first: validated() keeps the order of the first matching rule, and 'questions'
+        // must come before the questions.* rules so questions are not reordered on save.
+        return [
             'certificate_id' => ['required', 'exists:certificates,id'],
             'title' => ['required', 'string', 'max:255'],
             'short_description' => ['nullable', 'string'],
@@ -48,6 +50,6 @@ class StoreExamRequest extends FormRequest
             'questions' => ['nullable', 'array'],
             'questions.*.question' => ['required_with:questions', 'string'],
             'questions.*.answer' => ['nullable', 'string'],
-        ];
+        ] + $this->questionRules();
     }
 }
