@@ -1,4 +1,4 @@
-<x-frontend-layout title="Checkout">
+<x-frontend-layout title="Checkout" :noindex="true">
     <section class="container py-5">
         <h1 class="section-title mb-4">Checkout</h1>
 

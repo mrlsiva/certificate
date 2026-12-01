@@ -8,8 +8,10 @@ use App\Models\ExamQuestion;
 use App\Models\ExamQuestionComment;
 use App\Models\ExamQuestionVote;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -48,11 +50,18 @@ class ExamController extends Controller
 
         $exam->load('certificate');
 
-        // Fresh random order on every page load, for every visitor.
-        // Correct answers are NOT sent to the browser; they are revealed via answer()/solution().
-        $questions = $exam->questions()
-            ->withCount('comments')
-            ->get()
+        $all = $exam->questions()->withCount('comments')->get();
+
+        // Fixed-order, crawlable list of question pages (for visitors and search engines).
+        $questionIndex = $all->values()->map(fn (ExamQuestion $q, $i) => [
+            'number' => $i + 1,
+            'url' => $q->url($exam),
+            'text' => Str::limit(trim(preg_replace('/\s+/u', ' ', $q->question)), 140),
+        ]);
+
+        // Interactive quiz: fresh random order on every page load, for every visitor.
+        // Correct answers are not in the quiz data; they are revealed via answer()/solution().
+        $questions = $all
             ->shuffle()
             ->values()
             ->map(fn (ExamQuestion $q) => [
@@ -69,7 +78,39 @@ class ExamController extends Controller
                 'comments_url' => route('exams.questions.comments', [$exam, $q]),
             ]);
 
-        return view('frontend.exams.dumps', compact('exam', 'questions'));
+        return view('frontend.exams.dumps', compact('exam', 'questions', 'questionIndex'));
+    }
+
+    /**
+     * Indexable page for a single question: question, options, answer and explanation in the HTML,
+     * with Quiz structured data. Wrong/missing slugs redirect to the canonical URL.
+     */
+    public function question(Exam $exam, ExamQuestion $question, ?string $slug = null): View|RedirectResponse
+    {
+        abort_unless($exam->status, 404);
+
+        if ($slug !== $question->slug()) {
+            return redirect()->to($question->url($exam), 301);
+        }
+
+        $exam->load('certificate');
+
+        $ids = $exam->questions()->pluck('id')->all();
+        $position = array_search($question->id, $ids, true);
+        $number = $position + 1;
+        $total = count($ids);
+
+        $neighbours = ExamQuestion::whereIn('id', array_filter([$ids[$position - 1] ?? null, $ids[$position + 1] ?? null]))
+            ->get()->keyBy('id');
+        $previous = isset($ids[$position - 1]) ? $neighbours->get($ids[$position - 1]) : null;
+        $next = isset($ids[$position + 1]) ? $neighbours->get($ids[$position + 1]) : null;
+
+        $comments = $question->comments()->with('customer:id,name')->take(30)->get();
+        $distribution = $question->voteDistribution();
+
+        return view('frontend.exams.question', compact(
+            'exam', 'question', 'number', 'total', 'previous', 'next', 'comments', 'distribution'
+        ));
     }
 
     public function answer(Request $request, Exam $exam, ExamQuestion $question): JsonResponse
@@ -99,14 +140,14 @@ class ExamController extends Controller
         return response()->json($this->solutionPayload($question) + [
             'selected' => str_split($selected),
             'is_correct' => $selected === $question->correctKey(),
-        ]);
+        ])->header('X-Robots-Tag', 'noindex');
     }
 
     public function solution(Exam $exam, ExamQuestion $question): JsonResponse
     {
         abort_unless($exam->status, 404);
 
-        return response()->json($this->solutionPayload($question));
+        return response()->json($this->solutionPayload($question))->header('X-Robots-Tag', 'noindex');
     }
 
     public function comments(Exam $exam, ExamQuestion $question): JsonResponse
@@ -117,7 +158,7 @@ class ExamController extends Controller
 
         return response()->json([
             'comments' => $comments->map(fn (ExamQuestionComment $c) => $this->commentPayload($c)),
-        ]);
+        ])->header('X-Robots-Tag', 'noindex');
     }
 
     public function storeComment(Request $request, Exam $exam, ExamQuestion $question): JsonResponse
@@ -137,7 +178,7 @@ class ExamController extends Controller
 
         return response()->json([
             'comment' => $this->commentPayload($comment->load('customer:id,name')),
-        ], 201);
+        ], 201)->header('X-Robots-Tag', 'noindex');
     }
 
     private function solutionPayload(ExamQuestion $question): array

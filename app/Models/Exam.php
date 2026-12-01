@@ -88,7 +88,8 @@ class Exam extends Model
 
     public function questions(): HasMany
     {
-        return $this->hasMany(ExamQuestion::class)->orderBy('sort_order');
+        // id as tie-breaker keeps question numbers stable for SEO URLs and listings.
+        return $this->hasMany(ExamQuestion::class)->orderBy('sort_order')->orderBy('id');
     }
 
     public function faqs(): HasMany

@@ -1,4 +1,4 @@
-<x-frontend-layout title="Login">
+<x-frontend-layout title="Login" :noindex="true">
     <section class="container py-5">
         <div class="row justify-content-center">
             <div class="col-md-6 col-lg-5">

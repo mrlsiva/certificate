@@ -54,6 +54,30 @@ class ExamQuestion extends Model
         return $this->hasMany(ExamQuestionComment::class)->latest();
     }
 
+    /** URL slug from the first words of the question, e.g. "company-plans-to-use-amazon-snowball-edge". */
+    public function slug(): string
+    {
+        $words = preg_split('/\s+/', trim(strip_tags($this->question)));
+        $stop = ['a', 'an', 'the', 'is', 'are', 'of', 'to', 'for', 'and', 'or', 'in', 'on', 'with', 'which', 'what'];
+        $kept = array_filter($words, fn ($w) => ! in_array(mb_strtolower(trim($w, '.,?:;()"\'')), $stop, true));
+
+        return \Illuminate\Support\Str::limit(\Illuminate\Support\Str::slug(implode(' ', array_slice($kept, 0, 9))), 80, '') ?: 'question';
+    }
+
+    /** Public, indexable page for this question. */
+    public function url(?Exam $exam = null): string
+    {
+        return route('exams.questions.show', [$exam ?? $this->exam, $this->id, $this->slug()]);
+    }
+
+    /** Plain-text version of the explanation (for meta tags and structured data). */
+    public function explanationText(): ?string
+    {
+        $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $this->answer), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+
+        return $text === '' ? null : $text;
+    }
+
     /**
      * Options keyed by letter, e.g. ['A' => '...', 'B' => '...'].
      */

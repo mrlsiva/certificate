@@ -1,4 +1,4 @@
-<x-frontend-layout title="Search Results">
+<x-frontend-layout title="Search Results" :noindex="true">
     <section class="bg-light py-5">
         <div class="container">
             <h1 class="section-title mb-3">Search Results</h1>

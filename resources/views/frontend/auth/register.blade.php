@@ -1,4 +1,4 @@
-<x-frontend-layout title="Create Account">
+<x-frontend-layout title="Create Account" :noindex="true">
     <section class="container py-5">
         <div class="row justify-content-center">
             <div class="col-md-8 col-lg-6">

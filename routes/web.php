@@ -7,6 +7,7 @@ use App\Http\Controllers\Frontend\ExamController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\PageController;
 use App\Http\Controllers\Frontend\SearchController;
+use App\Http\Controllers\Frontend\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -18,6 +19,15 @@ Route::get('/certificates/{certificate:slug}', [CertificateController::class, 's
 
 Route::get('/exams/{exam:slug}', [ExamController::class, 'show'])->name('exams.show');
 Route::get('/exams/{exam:slug}/dumps', [ExamController::class, 'dumps'])->name('exams.dumps');
+
+// Indexable page per question; {slug} is cosmetic and redirects to the canonical one.
+Route::get('/exams/{exam:slug}/dumps/{question}/{slug?}', [ExamController::class, 'question'])
+    ->scopeBindings()
+    ->whereNumber('question')
+    ->name('exams.questions.show');
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 Route::scopeBindings()->prefix('/exams/{exam:slug}/questions/{question}')->name('exams.questions.')->group(function () {
     Route::post('answer', [ExamController::class, 'answer'])->middleware('throttle:60,1')->name('answer');

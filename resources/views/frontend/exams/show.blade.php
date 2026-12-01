@@ -2,7 +2,47 @@
     $savePercent = $exam->savingsPercent();
     $setting = \App\Models\Setting::current();
 @endphp
-<x-frontend-layout :title="$exam->seo_title ?? $exam->title" :description="$exam->seo_description ?? $exam->short_description">
+<x-frontend-layout :title="$exam->seo_title ?: $exam->title" :description="$exam->seo_description ?: $exam->short_description" type="product">
+    @push('structured-data')
+        <script type="application/ld+json">{!! json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => $exam->title.' Exam Voucher',
+            'description' => Str::limit(trim(strip_tags($exam->short_description ?: $exam->description)), 300),
+            'category' => 'IT certification exam voucher',
+            'brand' => ['@type' => 'Brand', 'name' => $exam->certificate->name],
+            'image' => asset('assets/img/icon-512.png'),
+            'url' => route('exams.show', $exam),
+            'offers' => [
+                '@type' => 'Offer',
+                'price' => number_format((float) $exam->discounted_price, 2, '.', ''),
+                'priceCurrency' => 'INR',
+                'availability' => 'https://schema.org/InStock',
+                'url' => route('exams.show', $exam),
+                'seller' => ['@type' => 'Organization', 'name' => $setting->site_name],
+            ],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+        <script type="application/ld+json">{!! json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $exam->certificate->name, 'item' => route('certificates.show', $exam->certificate)],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $exam->title, 'item' => route('exams.show', $exam)],
+            ],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+        @if ($faqs->isNotEmpty())
+            <script type="application/ld+json">{!! json_encode([
+                '@context' => 'https://schema.org',
+                '@type' => 'FAQPage',
+                'mainEntity' => $faqs->map(fn ($faq) => [
+                    '@type' => 'Question',
+                    'name' => $faq->question,
+                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => trim(strip_tags($faq->answer))],
+                ])->values()->all(),
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+        @endif
+    @endpush
     <section class="page-hero">
         <div class="container">
             <nav class="page-crumbs" aria-label="Breadcrumb">

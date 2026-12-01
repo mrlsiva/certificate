@@ -1,8 +1,19 @@
-@props(['title' => null, 'description' => null])
+@props([
+    'title' => null,
+    'description' => null,
+    'canonical' => null,   // defaults to the current URL without query string
+    'image' => null,       // social share image; defaults to the brand icon
+    'type' => 'website',   // og:type
+    'noindex' => false,    // keep private/utility pages (search, checkout, login) out of Google
+])
 @php
     $setting = \App\Models\Setting::current();
     $pageTitle = $title ? $title.' · '.$setting->site_name : $setting->site_name;
-    $pageDescription = $description ?: 'Browse and purchase professional certifications and exams on '.$setting->site_name.'.';
+    $pageDescription = Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(
+        $description ?: 'Discounted IT certification exam vouchers, free practice questions and booking guidance on '.$setting->site_name.'.'
+    ))), 160);
+    $canonicalUrl = $canonical ?: url()->current();
+    $shareImage = $image ?: asset('assets/img/icon-512.png');
     // A logo uploaded in Admin > Settings wins; otherwise use the bundled brand logo.
     $logoUrl = $setting->site_logo ? asset('storage/'.$setting->site_logo) : asset('assets/img/logo-header.png');
 @endphp
@@ -17,6 +28,38 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/img/apple-touch-icon.png') }}">
     <meta name="theme-color" content="#4338ca">
     <meta name="description" content="{{ $pageDescription }}">
+    @if ($noindex)
+        <meta name="robots" content="noindex, follow">
+    @else
+        <link rel="canonical" href="{{ $canonicalUrl }}">
+    @endif
+
+    {{-- Link previews (WhatsApp, LinkedIn, Facebook, X) --}}
+    <meta property="og:site_name" content="{{ $setting->site_name }}">
+    <meta property="og:type" content="{{ $type }}">
+    <meta property="og:title" content="{{ $title ?: $setting->site_name }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:image" content="{{ $shareImage }}">
+    <meta property="og:locale" content="en_IN">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ $title ?: $setting->site_name }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <meta name="twitter:image" content="{{ $shareImage }}">
+
+    {{-- Site-wide structured data --}}
+    <script type="application/ld+json">{!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        'name' => $setting->site_name,
+        'url' => url('/'),
+        'logo' => asset('assets/img/icon-512.png'),
+    ] + array_filter([
+        'email' => $setting->contact_email,
+        'telephone' => $setting->contact_phone,
+        'sameAs' => array_values(array_filter([$setting->facebook_url, $setting->twitter_url, $setting->linkedin_url, $setting->instagram_url])) ?: null,
+    ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    @stack('structured-data')
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">

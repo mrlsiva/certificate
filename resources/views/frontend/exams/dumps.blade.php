@@ -1,4 +1,23 @@
-<x-frontend-layout :title="$exam->title.' - Dumps'" :description="$exam->short_description">
+@php
+    $count = $questions->count();
+    $dumpsTitle = $exam->title.' Practice Questions & Answers'.($count ? ' ('.$count.')' : '');
+    $dumpsDescription = $count
+        ? 'Free '.$exam->title.' practice questions with answers, explanations and community votes. Try all '.$count.' questions online, then get your exam voucher at a discount.'
+        : $exam->short_description;
+@endphp
+<x-frontend-layout :title="$dumpsTitle" :description="$dumpsDescription">
+    @push('structured-data')
+        <script type="application/ld+json">{!! json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $exam->certificate->name, 'item' => route('certificates.show', $exam->certificate)],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $exam->title, 'item' => route('exams.show', $exam)],
+                ['@type' => 'ListItem', 'position' => 4, 'name' => 'Practice questions', 'item' => route('exams.dumps', $exam)],
+            ],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    @endpush
     <section class="quiz-hero py-4">
         <div class="container">
             <a href="{{ route('exams.show', $exam) }}" class="quiz-back">
@@ -104,6 +123,23 @@
             </div>
         @endif
     </section>
+
+    @if ($questionIndex->isNotEmpty())
+        {{-- Crawlable list of every question page (fixed order), useful for visitors too --}}
+        <section class="container pb-5">
+            <div class="row justify-content-center">
+                <div class="col-xl-10">
+                    <h2 class="section-title fs-4 mb-1">All {{ $questionIndex->count() }} {{ $exam->title }} practice questions</h2>
+                    <p class="section-subtitle mb-3">Open any question to see its answer, explanation and discussion.</p>
+                    <ol class="question-index">
+                        @foreach ($questionIndex as $item)
+                            <li><a href="{{ $item['url'] }}">{{ $item['text'] }}</a></li>
+                        @endforeach
+                    </ol>
+                </div>
+            </div>
+        </section>
+    @endif
 
     @if ($questions->isNotEmpty())
         @push('scripts')

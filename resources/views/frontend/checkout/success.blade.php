@@ -1,4 +1,4 @@
-<x-frontend-layout title="Order Confirmed">
+<x-frontend-layout title="Order Confirmed" :noindex="true">
     <section class="container py-5">
         <div class="row justify-content-center">
             <div class="col-lg-7">
