@@ -59,11 +59,7 @@ class ExamController extends Controller
             }
 
             foreach (array_values($questions) as $order => $question) {
-                $exam->questions()->create([
-                    'question' => $question['question'],
-                    'answer' => $question['answer'] ?? null,
-                    'sort_order' => $order,
-                ]);
+                $exam->questions()->create($this->questionAttributes($question, $order));
             }
         });
 
@@ -110,11 +106,7 @@ class ExamController extends Controller
             foreach (array_values($questions) as $order => $question) {
                 $questionModel = $exam->questions()->updateOrCreate(
                     ['id' => $question['id'] ?? null],
-                    [
-                        'question' => $question['question'],
-                        'answer' => $question['answer'] ?? null,
-                        'sort_order' => $order,
-                    ]
+                    $this->questionAttributes($question, $order)
                 );
                 $keepQuestionIds[] = $questionModel->id;
             }
@@ -137,6 +129,21 @@ class ExamController extends Controller
         $exam->update(['status' => ! $exam->status]);
 
         return response()->json(['status' => $exam->status]);
+    }
+
+    private function questionAttributes(array $question, int $order): array
+    {
+        return [
+            'question' => $question['question'],
+            'topic' => $question['topic'] ?? null,
+            'option_a' => $question['option_a'] ?? null,
+            'option_b' => $question['option_b'] ?? null,
+            'option_c' => $question['option_c'] ?? null,
+            'option_d' => $question['option_d'] ?? null,
+            'correct_option' => $question['correct_option'] ?? null,
+            'answer' => $question['answer'] ?? null,
+            'sort_order' => $order,
+        ];
     }
 
     public function byCertificate(Certificate $certificate): JsonResponse

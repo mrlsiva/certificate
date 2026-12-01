@@ -272,3 +272,143 @@ footer.site-footer a:hover {
     font-size: 1.4rem;
     flex-shrink: 0;
 }
+
+/* Exam dumps quiz (one question per screen) */
+.quiz-card {
+    border: 1px solid #d0d7e2;
+    border-radius: .5rem;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .05);
+}
+
+.quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: .9rem 1.25rem;
+    background: #2f80ed;
+    color: #fff;
+}
+
+.quiz-body {
+    padding: 1.5rem 1.25rem;
+}
+
+.quiz-question {
+    white-space: pre-line;
+    color: #374151;
+    line-height: 1.7;
+    margin-bottom: 1.25rem;
+}
+
+.quiz-options {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.quiz-option {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: .55rem 1.5rem;
+    margin-bottom: .35rem;
+    border: 2px solid transparent;
+    border-radius: .35rem;
+    color: #374151;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.quiz-option:hover,
+.quiz-option:focus-visible {
+    background: #f1f5ff;
+    outline: none;
+}
+
+.quiz-option.is-locked {
+    cursor: default;
+}
+
+.quiz-option.is-locked:hover {
+    background: transparent;
+}
+
+.quiz-option.is-correct {
+    border-color: #5cb85c;
+}
+
+.quiz-option.is-wrong {
+    border-color: #dc3545;
+    background: #fff5f5;
+}
+
+.quiz-option.is-wrong:hover {
+    background: #fff5f5;
+}
+
+.quiz-solution,
+.quiz-discussion {
+    border: 1px solid #c9ced6;
+    border-radius: .35rem;
+    background: #f8f9fa;
+    padding: 1rem;
+}
+
+.vote-row {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: .5rem;
+}
+
+.vote-label {
+    width: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.vote-track {
+    flex: 1;
+    height: 1.1rem;
+    background: #e5e7eb;
+    border-radius: .25rem;
+    overflow: hidden;
+}
+
+.vote-bar {
+    height: 100%;
+    background: #2f80ed;
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 700;
+    text-align: right;
+    padding-right: .35rem;
+    line-height: 1.1rem;
+    white-space: nowrap;
+}
+
+.quiz-comment {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: .35rem;
+    padding: .75rem;
+    margin-bottom: .5rem;
+}
+
+.quiz-comment-body {
+    white-space: pre-line;
+    color: #374151;
+}
+
+.quiz-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid #e5e7eb;
+    background: #fafafa;
+}

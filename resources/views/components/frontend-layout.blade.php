@@ -33,6 +33,23 @@
                     <li class="nav-item"><a class="nav-link" href="{{ route('certificates.index') }}">Certificates</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#faqs">FAQs</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#contact">Contact</a></li>
+                    @auth('customer')
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-user me-1"></i>{{ auth('customer')->user()->name }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <form action="{{ route('logout') }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item"><i class="fa-solid fa-right-from-bracket me-2"></i>Log out</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    @else
+                        <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Log in</a></li>
+                    @endauth
                 </ul>
                 <form action="{{ route('search.index') }}" method="GET" class="d-flex ms-lg-3 mt-3 mt-lg-0">
                     <input type="search" name="q" class="form-control form-control-sm me-2" placeholder="Search certificates or exams..." value="{{ request('q') }}" style="min-width: 220px;">

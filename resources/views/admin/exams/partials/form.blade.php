@@ -9,7 +9,7 @@
     $questionsData = old('questions');
     if (is_null($questionsData)) {
         $questionsData = isset($exam)
-            ? $exam->questions->map(fn ($q) => ['id' => $q->id, 'question' => $q->question, 'answer' => $q->answer])->toArray()
+            ? $exam->questions->map(fn ($q) => $q->only(['id', 'question', 'topic', 'option_a', 'option_b', 'option_c', 'option_d', 'correct_option', 'answer']))->toArray()
             : [];
     }
 @endphp
@@ -126,33 +126,19 @@
 
         <div class="card mt-4">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                <span class="fw-semibold">Questions &amp; Answers</span>
+                <span class="fw-semibold">Questions &amp; Options</span>
                 <button type="button" id="add-question" class="btn btn-sm btn-outline-primary">
-                    <i class="fa-solid fa-plus me-1"></i> Add More Q&amp;A
+                    <i class="fa-solid fa-plus me-1"></i> Add Question
                 </button>
             </div>
             <div class="card-body">
                 <div id="questions-container">
                     @foreach ($questionsData as $i => $question)
-                        <div class="question-block border rounded p-3 mb-3">
-                            <div class="d-flex justify-content-between mb-2">
-                                <h6 class="mb-0">Q&amp;A {{ $loop->iteration }}</h6>
-                                <button type="button" class="btn btn-sm btn-outline-danger remove-question"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                            <input type="hidden" name="questions[{{ $i }}][id]" value="{{ $question['id'] ?? '' }}">
-                            <div class="mb-2">
-                                <label class="form-label">Question</label>
-                                <textarea name="questions[{{ $i }}][question]" class="form-control" rows="2" required>{{ $question['question'] ?? '' }}</textarea>
-                            </div>
-                            <div class="mb-0">
-                                <label class="form-label">Answer</label>
-                                <textarea name="questions[{{ $i }}][answer]" id="question-editor-{{ $i }}" class="form-control question-editor" rows="4">{{ $question['answer'] ?? '' }}</textarea>
-                            </div>
-                        </div>
+                        @include('admin.exams.partials.question-block', ['i' => $i, 'question' => $question, 'heading' => 'Question '.$loop->iteration])
                     @endforeach
                 </div>
                 <p class="text-muted small mb-0" id="no-questions-hint" style="{{ count($questionsData) ? 'display:none' : '' }}">
-                    No questions yet. Click "Add More Q&amp;A" to create one.
+                    No questions yet. Click "Add Question" to create one.
                 </p>
             </div>
         </div>
@@ -224,21 +210,7 @@
 </template>
 
 <template id="question-template">
-    <div class="question-block border rounded p-3 mb-3">
-        <div class="d-flex justify-content-between mb-2">
-            <h6 class="mb-0">New Q&amp;A</h6>
-            <button type="button" class="btn btn-sm btn-outline-danger remove-question"><i class="fa-solid fa-trash"></i></button>
-        </div>
-        <input type="hidden" name="questions[__INDEX__][id]" value="">
-        <div class="mb-2">
-            <label class="form-label">Question</label>
-            <textarea name="questions[__INDEX__][question]" class="form-control" rows="2" required></textarea>
-        </div>
-        <div class="mb-0">
-            <label class="form-label">Answer</label>
-            <textarea name="questions[__INDEX__][answer]" id="question-editor-__INDEX__" class="form-control question-editor" rows="4"></textarea>
-        </div>
-    </div>
+    @include('admin.exams.partials.question-block', ['i' => '__INDEX__', 'question' => [], 'heading' => 'New Question'])
 </template>
 
 @push('scripts')

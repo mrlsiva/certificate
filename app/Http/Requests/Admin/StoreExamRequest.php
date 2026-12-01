@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Admin\Concerns\ValidatesExamQuestions;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
 class StoreExamRequest extends FormRequest
 {
+    use ValidatesExamQuestions;
+
     public function authorize(): bool
     {
         return true;
@@ -18,12 +21,14 @@ class StoreExamRequest extends FormRequest
             if ($this->input('discount_type') === 'percentage' && (float) $this->input('discount_value') > 100) {
                 $validator->errors()->add('discount_value', 'Percentage discount cannot exceed 100.');
             }
+
+            $this->validateQuestionOptions($validator);
         });
     }
 
     public function rules(): array
     {
-        return [
+        return $this->questionRules() + [
             'certificate_id' => ['required', 'exists:certificates,id'],
             'title' => ['required', 'string', 'max:255'],
             'short_description' => ['nullable', 'string'],
