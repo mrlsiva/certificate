@@ -34,7 +34,7 @@
     @error("questions.$i.correct_option") <div class="text-danger small mb-2">{{ $message }}</div> @enderror
 
     <div class="mb-0 mt-3">
-        <label class="form-label">Explanation <small class="text-muted">(shown with the solution)</small></label>
+        <label class="form-label">Explanation <small class="text-muted">(optional — shown to the customer after they answer; leave empty to hide)</small></label>
         <textarea name="questions[{{ $i }}][answer]" id="question-editor-{{ $i }}" class="form-control question-editor" rows="4">{{ $question['answer'] ?? '' }}</textarea>
     </div>
 </div>

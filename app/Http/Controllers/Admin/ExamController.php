@@ -133,6 +133,16 @@ class ExamController extends Controller
 
     private function questionAttributes(array $question, int $order): array
     {
+        $optionsBlank = blank($question['option_a'] ?? null) && blank($question['option_b'] ?? null)
+            && blank($question['option_c'] ?? null) && blank($question['option_d'] ?? null);
+
+        // Options pasted into the question text ("A. ... B. ... C. ... D. ...") get split into the option fields.
+        if ($optionsBlank && ($parsed = \App\Models\ExamQuestion::extractEmbeddedOptions($question['question'], $question['answer'] ?? null))) {
+            $parsed['correct_option'] = ($question['correct_option'] ?? null) ?: $parsed['correct_option'];
+            $parsed['answer'] = array_key_exists('answer', $parsed) ? $parsed['answer'] : ($question['answer'] ?? null);
+            $question = array_merge($question, $parsed);
+        }
+
         return [
             'question' => $question['question'],
             'topic' => $question['topic'] ?? null,
@@ -141,9 +151,23 @@ class ExamController extends Controller
             'option_c' => $question['option_c'] ?? null,
             'option_d' => $question['option_d'] ?? null,
             'correct_option' => $question['correct_option'] ?? null,
-            'answer' => $question['answer'] ?? null,
+            'answer' => $this->cleanExplanation($question['answer'] ?? null),
             'sort_order' => $order,
         ];
+    }
+
+    /**
+     * The explanation is optional: an editor left "empty" (e.g. "<p>&nbsp;</p>") is stored as null.
+     */
+    private function cleanExplanation(?string $html): ?string
+    {
+        if ($html === null) {
+            return null;
+        }
+
+        $text = trim(str_replace("\u{00A0}", ' ', html_entity_decode(strip_tags($html, '<img><iframe><video>'))));
+
+        return $text === '' ? null : $html;
     }
 
     public function byCertificate(Certificate $certificate): JsonResponse
