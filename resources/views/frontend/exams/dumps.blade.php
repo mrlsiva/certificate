@@ -1,78 +1,104 @@
 <x-frontend-layout :title="$exam->title.' - Dumps'" :description="$exam->short_description">
-    <section class="bg-light py-5">
+    <section class="quiz-hero py-4">
         <div class="container">
-            <a href="{{ route('exams.show', $exam) }}" class="badge bg-white text-dark border mb-3 d-inline-block">
-                <i class="fa-solid fa-arrow-left me-1"></i> Back to {{ $exam->title }}
+            <a href="{{ route('exams.show', $exam) }}" class="quiz-back">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to exam details
             </a>
-            <h1 class="section-title mb-2">{{ $exam->title }} Dumps</h1>
-            <p class="text-muted mb-0">Pick an answer for each question. Questions appear in a new random order every time you load this page.</p>
+            <h1 class="quiz-title mt-2 mb-1">{{ $exam->title }}</h1>
+            <p class="text-muted mb-0 small">Practice questions &middot; {{ $questions->count() }} questions &middot; shuffled every visit</p>
         </div>
     </section>
 
-    <section class="container py-5">
+    <section class="container py-4 py-lg-5">
         @if ($questions->isEmpty())
-            <p class="text-muted">No questions have been added for this exam yet.</p>
+            <div class="quiz-empty">
+                <i class="fa-regular fa-folder-open"></i>
+                <p class="mb-0">No questions have been added for this exam yet.</p>
+            </div>
         @else
-            <div class="quiz-card" id="quiz">
-                <div class="quiz-header">
-                    <span><strong>Question #<span data-q-number>1</span></strong> <span data-q-topic></span></span>
-                    <span class="fst-italic"><span data-q-number>1</span> of {{ $questions->count() }}</span>
-                </div>
-
-                <div class="quiz-body">
-                    <div class="quiz-question" data-q-text></div>
-
-                    <ul class="quiz-options" data-q-options></ul>
-
-                    <div class="d-flex flex-wrap gap-2 mt-3">
-                        <button type="button" class="btn btn-primary" data-toggle-solution>Show Solution</button>
-                        <button type="button" class="btn btn-secondary" data-toggle-discussion>
-                            <i class="fa-solid fa-comment me-1"></i> Discussion
-                            <span class="badge rounded-pill bg-white text-dark ms-1" data-comments-count>0</span>
-                        </button>
-                    </div>
-
-                    <div class="quiz-solution mt-3" data-solution hidden>
-                        <div class="d-flex flex-wrap justify-content-between gap-2" data-correct-row>
-                            <strong>Correct Answer: <span data-correct></span></strong>
-                            <small class="text-muted" data-vote-summary></small>
-                        </div>
-                        <div data-distribution-wrap>
-                            <div class="fw-semibold mt-3 mb-2">Community vote distribution</div>
-                            <div data-distribution></div>
-                        </div>
-                        <div class="quiz-explanation mt-3" data-explanation hidden></div>
-                        <p class="small text-muted mt-3 mb-0">The stated answer and the community vote may differ. Review the discussion and decide which reasoning best fits the requirement.</p>
-                    </div>
-
-                    <div class="quiz-discussion mt-3" data-discussion hidden>
-                        @auth('customer')
-                            <form data-comment-form class="mb-3">
-                                <label class="form-label small fw-semibold" for="comment-body">Add a comment</label>
-                                <textarea id="comment-body" name="body" class="form-control" rows="3" maxlength="2000" required placeholder="Share your reasoning..."></textarea>
-                                <div class="d-flex justify-content-between align-items-center mt-2">
-                                    <small class="text-muted" data-comment-vote></small>
-                                    <button type="submit" class="btn btn-sm btn-brand">Post comment</button>
+            <div class="row justify-content-center">
+                <div class="col-xl-10">
+                    <div class="quiz-card" id="quiz">
+                        <div class="quiz-header">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span class="quiz-qno">Question <span data-q-number>1</span></span>
+                                    <span class="quiz-topic" data-q-topic></span>
                                 </div>
-                            </form>
-                        @else
-                            <div class="alert alert-light border small">
-                                <a href="{{ route('login', ['redirect' => request()->getRequestUri()]) }}">Log in</a>
-                                or <a href="{{ route('register') }}">create an account</a> to join the discussion.
+                                <span class="quiz-count"><span data-q-number>1</span> / {{ $questions->count() }}</span>
                             </div>
-                        @endauth
-                        <div data-comments></div>
-                    </div>
-                </div>
+                            <div class="quiz-progress" role="progressbar" aria-label="Progress">
+                                <div class="quiz-progress-bar" data-progress></div>
+                            </div>
+                        </div>
 
-                <div class="quiz-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-prev>
-                        <i class="fa-solid fa-arrow-left me-1"></i> Previous
-                    </button>
-                    <span class="small text-muted" data-score></span>
-                    <button type="button" class="btn btn-brand" data-next>
-                        Next <i class="fa-solid fa-arrow-right ms-1"></i>
-                    </button>
+                        <div class="quiz-body">
+                            <div class="quiz-question" data-q-text></div>
+
+                            <fieldset class="quiz-options" data-q-options>
+                                <legend class="visually-hidden">Choose one answer</legend>
+                            </fieldset>
+
+                            <div class="quiz-feedback" data-feedback hidden></div>
+
+                            <div class="quiz-actions">
+                                <button type="button" class="btn btn-brand px-4" data-submit disabled>
+                                    <i class="fa-solid fa-check me-1"></i> Submit Answer
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" data-toggle-solution>
+                                    <i class="fa-regular fa-eye me-1"></i> <span>Show Solution</span>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" data-toggle-discussion>
+                                    <i class="fa-regular fa-comments me-1"></i> Discussion
+                                    <span class="badge rounded-pill text-bg-secondary ms-1" data-comments-count>0</span>
+                                </button>
+                            </div>
+
+                            <div class="quiz-panel" data-solution hidden>
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2" data-correct-row>
+                                    <div>
+                                        <span class="quiz-panel-label">Correct answer</span>
+                                        <span class="quiz-answer-chip" data-correct></span>
+                                    </div>
+                                    <small class="text-muted" data-vote-summary></small>
+                                </div>
+                                <div data-distribution-wrap>
+                                    <div class="quiz-panel-label mt-3 mb-2">Community vote distribution</div>
+                                    <div data-distribution></div>
+                                </div>
+                                <div class="quiz-explanation" data-explanation hidden></div>
+                            </div>
+
+                            <div class="quiz-panel" data-discussion hidden>
+                                <div class="quiz-panel-label mb-2">Discussion</div>
+                                @auth('customer')
+                                    <form data-comment-form class="mb-3">
+                                        <label class="visually-hidden" for="comment-body">Add a comment</label>
+                                        <textarea id="comment-body" name="body" class="form-control" rows="3" maxlength="2000" required placeholder="Share your reasoning..."></textarea>
+                                        <div class="d-flex justify-content-between align-items-center mt-2">
+                                            <small class="text-muted" data-comment-vote></small>
+                                            <button type="submit" class="btn btn-sm btn-brand">Post comment</button>
+                                        </div>
+                                    </form>
+                                @else
+                                    <div class="quiz-login-hint">
+                                        <i class="fa-regular fa-user me-2"></i>
+                                        <a href="{{ route('login', ['redirect' => request()->getRequestUri()]) }}">Log in</a>
+                                        or <a href="{{ route('register') }}">create an account</a> to join the discussion.
+                                    </div>
+                                @endauth
+                                <div data-comments></div>
+                            </div>
+                        </div>
+
+                        <div class="quiz-footer">
+                            <button type="button" class="btn btn-light border" data-prev>
+                                <i class="fa-solid fa-chevron-left me-1"></i> Previous
+                            </button>
+                            <span class="quiz-score" data-score></span>
+                            <button type="button" class="btn btn-brand" data-next></button>
+                        </div>
+                    </div>
                 </div>
             </div>
         @endif
@@ -87,7 +113,8 @@
             var csrf = document.querySelector('meta[name="csrf-token"]').content;
             var root = document.getElementById('quiz');
             var $ = function (sel) { return root.querySelector('[' + sel + ']'); };
-            var state = {};   // per question id: { selected, result, solutionOpen, discussionOpen, comments }
+            // Per question id: { pick, selected, result, solutionOpen, discussionOpen, comments, pending }
+            var state = {};
             var index = 0;
 
             function api(url, options) {
@@ -112,62 +139,100 @@
                 return node;
             }
 
+            function icon(cls) { var i = el('i', cls); i.setAttribute('aria-hidden', 'true'); return i; }
+
             function current() { return questions[index]; }
             function st(q) { return state[q.id] || (state[q.id] = {}); }
 
             function render() {
-                var q = current(), s = st(q);
+                var q = current();
 
                 root.querySelectorAll('[data-q-number]').forEach(function (n) { n.textContent = index + 1; });
-                $('data-q-topic').textContent = '(Topic: ' + (q.topic || defaultTopic) + ')';
+                $('data-progress').style.width = ((index + 1) / questions.length * 100) + '%';
+                $('data-q-topic').textContent = q.topic || defaultTopic;
                 $('data-q-text').textContent = q.question;
                 $('data-comments-count').textContent = q.comments_count;
 
                 renderOptions();
+                renderFeedback();
                 renderSolution();
                 renderDiscussion();
 
                 $('data-prev').disabled = index === 0;
                 $('data-next').innerHTML = index === questions.length - 1
                     ? 'Start Over <i class="fa-solid fa-rotate-right ms-1"></i>'
-                    : 'Next <i class="fa-solid fa-arrow-right ms-1"></i>';
+                    : 'Next <i class="fa-solid fa-chevron-right ms-1"></i>';
                 renderScore();
             }
 
             function renderOptions() {
-                var q = current(), s = st(q), list = $('data-q-options');
-                list.innerHTML = '';
+                var q = current(), s = st(q), box = $('data-q-options'), submit = $('data-submit');
+                box.querySelectorAll('.quiz-option').forEach(function (n) { n.remove(); });
 
-                if (!q.has_options) {
-                    list.hidden = true;
-                    return;
-                }
-                list.hidden = false;
+                box.hidden = !q.has_options;
+                submit.hidden = !q.has_options;
+                if (!q.has_options) return;
 
-                var r = s.result;
+                var r = s.result, locked = !!r;
+                submit.disabled = locked || !s.pick || s.pending;
+                submit.hidden = locked;
+
                 Object.keys(q.options).forEach(function (key) {
-                    var li = el('li', 'quiz-option');
-                    li.tabIndex = r ? -1 : 0;
-                    li.setAttribute('role', 'button');
-                    li.dataset.option = key;
-                    li.appendChild(el('span', 'quiz-option-text', key + '. ' + q.options[key]));
+                    var label = el('label', 'quiz-option');
+                    var input = el('input', 'quiz-radio');
+                    input.type = 'radio';
+                    input.name = 'quiz-answer';
+                    input.value = key;
+                    input.checked = (s.selected || s.pick) === key;
+                    input.disabled = locked;
 
-                    if (r) {
-                        li.classList.add('is-locked');
-                        if (key === r.correct_option) li.classList.add('is-correct');
-                        if (key === s.selected && key !== r.correct_option) li.classList.add('is-wrong');
-                        if (key === r.most_voted) li.appendChild(el('span', 'badge bg-success ms-2', 'Most Voted'));
-                        if (key === s.selected) li.appendChild(el('span', 'badge ms-2 ' + (r.is_correct ? 'bg-success' : 'bg-danger'), 'Your answer'));
+                    var letter = el('span', 'quiz-letter', key);
+                    var text = el('span', 'quiz-option-text', q.options[key]);
+                    var meta = el('span', 'quiz-option-meta');
+
+                    if (input.checked) label.classList.add('is-picked');
+                    if (locked) {
+                        label.classList.add('is-locked');
+                        if (key === r.correct_option) {
+                            label.classList.add('is-correct');
+                            meta.appendChild(icon('fa-solid fa-circle-check text-success'));
+                        } else if (key === s.selected) {
+                            label.classList.add('is-wrong');
+                            meta.appendChild(icon('fa-solid fa-circle-xmark text-danger'));
+                        }
+                        if (key === r.most_voted) meta.insertBefore(el('span', 'badge text-bg-success quiz-badge', 'Most Voted'), meta.firstChild);
                     }
-                    list.appendChild(li);
+
+                    label.appendChild(input);
+                    label.appendChild(letter);
+                    label.appendChild(text);
+                    label.appendChild(meta);
+                    box.appendChild(label);
                 });
+            }
+
+            function renderFeedback() {
+                var q = current(), s = st(q), box = $('data-feedback');
+                box.innerHTML = '';
+                box.className = 'quiz-feedback';
+                box.hidden = !(s.result && s.selected);
+                if (box.hidden) return;
+
+                var ok = s.result.is_correct;
+                box.classList.add(ok ? 'is-correct' : 'is-wrong');
+                box.appendChild(icon(ok ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark'));
+                var msg = el('span');
+                msg.appendChild(el('strong', null, ok ? 'Correct! ' : 'Incorrect. '));
+                msg.appendChild(document.createTextNode(ok
+                    ? 'Nice work.'
+                    : 'You chose ' + s.selected + '. The correct answer is ' + s.result.correct_option + '.'));
+                box.appendChild(msg);
             }
 
             function renderSolution() {
                 var q = current(), s = st(q), r = s.result, box = $('data-solution');
-                var btn = $('data-toggle-solution');
+                $('data-toggle-solution').querySelector('span').textContent = s.solutionOpen ? 'Hide Solution' : 'Show Solution';
                 box.hidden = !(s.solutionOpen && r);
-                btn.textContent = s.solutionOpen ? 'Hide Solution' : 'Show Solution';
                 if (box.hidden) return;
 
                 $('data-correct-row').hidden = !r.correct_option;
@@ -185,17 +250,20 @@
                     var row = el('div', 'vote-row');
                     row.appendChild(el('span', 'vote-label', key));
                     var track = el('div', 'vote-track');
-                    var bar = el('div', 'vote-bar', pct + '%');
-                    bar.style.width = Math.max(pct, 3) + '%';
+                    var bar = el('div', 'vote-bar' + (key === r.correct_option ? ' is-correct' : ''));
+                    bar.style.width = Math.max(pct, 2) + '%';
                     track.appendChild(bar);
                     row.appendChild(track);
+                    row.appendChild(el('span', 'vote-pct', pct + '%'));
                     dist.appendChild(row);
                 });
 
                 var exp = $('data-explanation');
                 exp.hidden = !r.explanation;
                 // Explanation is admin-authored rich text from the CKEditor field.
-                exp.innerHTML = r.explanation ? '<div class="fw-semibold mb-1">Explanation</div>' + r.explanation : '';
+                exp.innerHTML = r.explanation
+                    ? '<div class="quiz-panel-label mb-1"><i class="fa-regular fa-lightbulb me-1"></i>Explanation</div>' + r.explanation
+                    : '';
             }
 
             function renderDiscussion() {
@@ -208,7 +276,7 @@
                 var list = $('data-comments');
                 list.innerHTML = '';
                 if (!s.comments) {
-                    list.appendChild(el('p', 'small text-muted', 'Loading comments...'));
+                    list.appendChild(el('p', 'small text-muted mb-0', 'Loading comments...'));
                     return;
                 }
                 if (!s.comments.length) {
@@ -218,8 +286,10 @@
                 s.comments.forEach(function (c) {
                     var item = el('div', 'quiz-comment');
                     var head = el('div', 'd-flex flex-wrap gap-2 align-items-center mb-1');
+                    var avatar = el('span', 'quiz-avatar', (c.author || '?').charAt(0).toUpperCase());
+                    head.appendChild(avatar);
                     head.appendChild(el('strong', 'small', c.author));
-                    if (c.selected_option) head.appendChild(el('span', 'badge bg-light text-dark border', 'Selected Answer: ' + c.selected_option));
+                    if (c.selected_option) head.appendChild(el('span', 'badge text-bg-light border', 'Selected Answer: ' + c.selected_option));
                     head.appendChild(el('small', 'text-muted ms-auto', c.created));
                     item.appendChild(head);
                     item.appendChild(el('div', 'small quiz-comment-body', c.body));
@@ -235,38 +305,40 @@
                         if (state[id].result.is_correct) correct++;
                     }
                 });
-                $('data-score').textContent = answered ? 'Score: ' + correct + ' / ' + answered + ' answered' : '';
-            }
-
-            function choose(key) {
-                var q = current(), s = st(q);
-                if (s.result || s.pending) return;
-                s.pending = true;
-                api(q.answer_url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ option: key })
-                }).then(function (data) {
-                    s.selected = key;
-                    s.result = data;
-                    s.solutionOpen = true;
-                    if (current() === q) render();
-                }).catch(function (e) {
-                    alertError(e.message);
-                }).finally(function () { s.pending = false; });
+                $('data-score').textContent = answered ? correct + ' of ' + answered + ' correct' : '';
             }
 
             function alertError(msg) {
                 if (window.Swal) Swal.fire({ icon: 'error', text: msg }); else alert(msg);
             }
 
-            $('data-q-options').addEventListener('click', function (e) {
-                var li = e.target.closest('.quiz-option');
-                if (li) choose(li.dataset.option);
+            $('data-q-options').addEventListener('change', function (e) {
+                if (!e.target.classList.contains('quiz-radio')) return;
+                st(current()).pick = e.target.value;
+                renderOptions();
+                var picked = root.querySelector('.quiz-radio:checked');
+                if (picked) picked.focus();
             });
-            $('data-q-options').addEventListener('keydown', function (e) {
-                var li = e.target.closest('.quiz-option');
-                if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(li.dataset.option); }
+
+            $('data-submit').addEventListener('click', function () {
+                var q = current(), s = st(q);
+                if (!s.pick || s.result || s.pending) return;
+                s.pending = true;
+                renderOptions();
+                api(q.answer_url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ option: s.pick })
+                }).then(function (data) {
+                    s.selected = s.pick;
+                    s.result = data;
+                    s.solutionOpen = true;
+                }).catch(function (e) {
+                    alertError(e.message);
+                }).finally(function () {
+                    s.pending = false;
+                    if (current() === q) render();
+                });
             });
 
             $('data-toggle-solution').addEventListener('click', function () {
