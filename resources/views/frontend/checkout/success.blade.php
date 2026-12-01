@@ -27,7 +27,7 @@
                         <hr>
                         <div class="d-flex justify-content-between fw-bold fs-5">
                             <span>Total Paid</span>
-                            <span>${{ number_format((float) $order->amount, 2) }}</span>
+                            <span>@inr($order->amount)</span>
                         </div>
                     </div>
 

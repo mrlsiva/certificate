@@ -24,7 +24,7 @@
     </section>
 
     <section class="container py-5">
-        <div class="row g-5">
+        <div class="row g-4 g-lg-5">
             <div class="col-lg-8">
                 @if ($certificate->short_description)
                     <h4 class="mb-3">About This Certification</h4>

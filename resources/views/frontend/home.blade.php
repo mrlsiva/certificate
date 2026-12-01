@@ -1,157 +1,204 @@
-<x-frontend-layout title="Home">
-    <section class="hero-section">
-        <div class="container text-center">
-            <h1 class="display-5 fw-bold mb-3">Get Certified. Get Ahead.</h1>
-            <p class="lead mb-4 opacity-75">
-                Browse industry-recognized certifications and exams, and take the next step in your career.
-            </p>
-            <form action="{{ route('certificates.index') }}" method="GET" class="hero-search mx-auto d-flex" style="max-width: 640px;">
-                <input type="text" name="search" class="form-control form-control-lg" placeholder="Search for a certification, e.g. PMP, AWS, CCNA...">
-                <button type="submit" class="btn btn-brand btn-lg px-4">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </button>
-            </form>
+@php
+    $whatsappUrl = $setting->whatsapp_number ? 'https://wa.me/'.preg_replace('/\D/', '', $setting->whatsapp_number) : null;
+@endphp
+<x-frontend-layout title="Discounted IT Certification Exam Vouchers">
+    {{-- Hero --}}
+    <section class="home-hero">
+        <div class="container">
+            <div class="row align-items-center g-4 g-lg-5">
+                <div class="col-lg-7">
+                    <span class="home-hero-eyebrow"><i class="fa-solid fa-shield-halved me-1"></i> Genuine exam vouchers &middot; Booking help included</span>
+                    <h1 class="home-hero-title">
+                        @if ($stats['maxSavePercent'] > 0)
+                            Save up to <span class="text-accent">{{ $stats['maxSavePercent'] }}%</span> on your IT certification exam
+                        @else
+                            Discounted vouchers for your IT certification exam
+                        @endif
+                    </h1>
+                    <p class="home-hero-sub">
+                        Discount vouchers, free practice questions and step-by-step booking guidance
+                        for AWS, Microsoft, Google Cloud, Databricks and more.
+                    </p>
+
+                    <form action="{{ route('search.index') }}" method="GET" class="home-search" role="search">
+                        <i class="fa-solid fa-magnifying-glass home-search-icon" aria-hidden="true"></i>
+                        <label for="home-search-input" class="visually-hidden">Search exams</label>
+                        <input id="home-search-input" type="search" name="q" placeholder="Search an exam, e.g. SAA-C03, AZ-900, Cloud Practitioner">
+                        <button type="submit" class="btn btn-brand">Search</button>
+                    </form>
+
+                    @if ($popularCertificates->isNotEmpty())
+                        <div class="home-popular">
+                            <span class="text-muted small me-1">Popular:</span>
+                            @foreach ($popularCertificates->take(5) as $certificate)
+                                <a href="{{ route('certificates.show', $certificate) }}" class="home-popular-chip">{{ $certificate->name }}</a>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="home-hero-card">
+                        <div class="home-hero-card-title">Why buy your voucher here?</div>
+                        <ul class="check-list mb-0">
+                            <li><strong>Lower exam fees</strong> on genuine vendor vouchers</li>
+                            <li><strong>Free practice questions</strong> to check you are ready</li>
+                            <li><strong>Booking guidance</strong> from voucher to exam day</li>
+                            <li><strong>Real people to talk to</strong>{{ $whatsappUrl ? ' on WhatsApp' : '' }} before and after you buy</li>
+                        </ul>
+                        @if ($whatsappUrl)
+                            <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="btn btn-whatsapp w-100 mt-4">
+                                <i class="fa-brands fa-whatsapp me-2"></i>Ask us on WhatsApp
+                            </a>
+                        @else
+                            <a href="{{ route('certificates.index') }}" class="btn btn-brand w-100 mt-4">Browse all exams</a>
+                        @endif
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
-    <section class="container" style="margin-top: -3.5rem;">
-        <div class="row g-3">
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm p-4 text-center h-100">
-                    <div class="why-choose-icon mx-auto mb-3"><i class="fa-solid fa-award"></i></div>
-                    <h5 class="mb-1">{{ \App\Models\Certificate::active()->count() }}+</h5>
-                    <span class="text-muted small">Certifications</span>
-                </div>
+    {{-- Stats (all from live data) --}}
+    <section class="container">
+        <div class="stat-strip">
+            <div class="stat-item">
+                <div class="stat-value">{{ $stats['certificates'] }}</div>
+                <div class="stat-label">Certification tracks</div>
             </div>
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm p-4 text-center h-100">
-                    <div class="why-choose-icon mx-auto mb-3"><i class="fa-solid fa-file-lines"></i></div>
-                    <h5 class="mb-1">{{ \App\Models\Exam::active()->count() }}+</h5>
-                    <span class="text-muted small">Exams Available</span>
-                </div>
+            <div class="stat-item">
+                <div class="stat-value">{{ $stats['exams'] }}</div>
+                <div class="stat-label">Exam vouchers</div>
             </div>
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm p-4 text-center h-100">
-                    <div class="why-choose-icon mx-auto mb-3"><i class="fa-solid fa-users"></i></div>
-                    <h5 class="mb-1">10,000+</h5>
-                    <span class="text-muted small">Learners Certified</span>
-                </div>
+            <div class="stat-item">
+                <div class="stat-value">{{ $stats['maxSavePercent'] > 0 ? 'Up to '.$stats['maxSavePercent'].'%' : 'Best' }}</div>
+                <div class="stat-label">{{ $stats['maxSavePercent'] > 0 ? 'Off exam fees' : 'Prices' }}</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">Free</div>
+                <div class="stat-label">Practice questions</div>
             </div>
         </div>
     </section>
 
-    <section class="container py-5 mt-3">
-        <h3 class="section-title">Popular Certificates</h3>
-        <p class="section-subtitle">Explore our most sought-after certification programs.</p>
+    @if ($featuredExams->isNotEmpty())
+        <section class="container py-5">
+            <div class="section-head">
+                <div>
+                    <h2 class="section-title">Top offers</h2>
+                    <p class="section-subtitle mb-0">Our most popular exam vouchers right now.</p>
+                </div>
+            </div>
+            <div class="row g-4">
+                @foreach ($featuredExams as $exam)
+                    <div class="col-md-6 col-lg-3">
+                        <x-exam-card :exam="$exam" />
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    <section class="container py-5 {{ $featuredExams->isNotEmpty() ? 'pt-0' : '' }}">
+        <div class="section-head">
+            <div>
+                <h2 class="section-title">Browse by certification</h2>
+                <p class="section-subtitle mb-0">Pick your vendor to see every available exam voucher.</p>
+            </div>
+            <a href="{{ route('certificates.index') }}" class="section-link">View all <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
         <div class="row g-4">
             @forelse ($popularCertificates as $certificate)
-                <div class="col-md-6 col-lg-3">
+                <div class="col-sm-6 col-lg-3">
                     <x-certificate-card :certificate="$certificate" />
                 </div>
             @empty
                 <p class="text-muted">No certificates available yet.</p>
             @endforelse
         </div>
-        <div class="text-center mt-4">
-            <a href="{{ route('certificates.index') }}" class="btn btn-outline-primary px-4">View All Certificates</a>
+    </section>
+
+    {{-- How it works --}}
+    <section class="section-soft py-5">
+        <div class="container">
+            <h2 class="section-title text-center">How it works</h2>
+            <p class="section-subtitle text-center">From choosing your exam to sitting it, in four simple steps.</p>
+            <div class="row g-4">
+                @foreach ([
+                    ['icon' => 'fa-magnifying-glass', 'title' => 'Find your exam', 'text' => 'Search by exam code or browse by vendor to find the right certification.'],
+                    ['icon' => 'fa-file-lines', 'title' => 'Practice for free', 'text' => 'Try real-style practice questions and see how the community answered.'],
+                    ['icon' => 'fa-ticket', 'title' => 'Buy your voucher', 'text' => 'Pay a discounted price. Your voucher is sent after payment confirmation.'],
+                    ['icon' => 'fa-calendar-check', 'title' => 'Book with our help', 'text' => 'We guide you through scheduling your exam with the vendor.'],
+                ] as $i => $step)
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="step-card">
+                            <span class="step-number">{{ $i + 1 }}</span>
+                            <div class="step-icon"><i class="fa-solid {{ $step['icon'] }}"></i></div>
+                            <h3 class="step-title">{{ $step['title'] }}</h3>
+                            <p class="step-text">{{ $step['text'] }}</p>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
         </div>
     </section>
 
-    @if ($featuredExams->isNotEmpty())
-        <section class="bg-light py-5">
-            <div class="container">
-                <h3 class="section-title">Featured Exams</h3>
-                <p class="section-subtitle">Hand-picked exams with special offers.</p>
-                <div class="row g-4">
-                    @foreach ($featuredExams as $exam)
-                        <div class="col-md-6 col-lg-4">
-                            <x-exam-card :exam="$exam" />
-                        </div>
-                    @endforeach
+    @if ($latestExams->isNotEmpty())
+        <section class="container py-5">
+            <div class="section-head">
+                <div>
+                    <h2 class="section-title">Recently added</h2>
+                    <p class="section-subtitle mb-0">New exam vouchers on the site.</p>
                 </div>
+                <a href="{{ route('search.index') }}" class="section-link">Search all <i class="fa-solid fa-arrow-right ms-1"></i></a>
+            </div>
+            <div class="row g-4">
+                @foreach ($latestExams as $exam)
+                    <div class="col-md-6 col-lg-3">
+                        <x-exam-card :exam="$exam" />
+                    </div>
+                @endforeach
             </div>
         </section>
     @endif
 
-    <section class="container py-5">
-        <h3 class="section-title">Latest Exams</h3>
-        <p class="section-subtitle">Freshly added exams for you to explore.</p>
-        <div class="row g-4">
-            @forelse ($latestExams as $exam)
-                <div class="col-md-6 col-lg-3">
-                    <x-exam-card :exam="$exam" />
-                </div>
-            @empty
-                <p class="text-muted">No exams available yet.</p>
-            @endforelse
-        </div>
-    </section>
-
-    <section class="bg-light py-5">
+    {{-- Trust: only claims that match how vouchers are actually sold --}}
+    <section class="section-soft py-5">
         <div class="container">
-            <h3 class="section-title text-center">Why Choose Us</h3>
-            <p class="section-subtitle text-center">We make certification simple, affordable, and reliable.</p>
-            <div class="row g-4 text-center">
-                <div class="col-md-3">
-                    <div class="why-choose-icon mx-auto mb-3"><i class="fa-solid fa-shield-halved"></i></div>
-                    <h6>Trusted Content</h6>
-                    <p class="text-muted small">Curated by industry experts and updated regularly.</p>
-                </div>
-                <div class="col-md-3">
-                    <div class="why-choose-icon mx-auto mb-3"><i class="fa-solid fa-tags"></i></div>
-                    <h6>Best Prices</h6>
-                    <p class="text-muted small">Competitive pricing with regular exclusive offers.</p>
-                </div>
-                <div class="col-md-3">
-                    <div class="why-choose-icon mx-auto mb-3"><i class="fa-solid fa-bolt"></i></div>
-                    <h6>Instant Access</h6>
-                    <p class="text-muted small">Get your exam details immediately after purchase.</p>
-                </div>
-                <div class="col-md-3">
-                    <div class="why-choose-icon mx-auto mb-3"><i class="fa-solid fa-headset"></i></div>
-                    <h6>24/7 Support</h6>
-                    <p class="text-muted small">Our support team is here whenever you need help.</p>
-                </div>
+            <h2 class="section-title text-center">Buy with confidence</h2>
+            <p class="section-subtitle text-center">Clear pricing and honest terms, with help at every step.</p>
+            <div class="row g-4">
+                @foreach ([
+                    ['icon' => 'fa-shield-halved', 'title' => 'Genuine vouchers', 'text' => 'Vouchers for official vendor exams, used under the vendor\'s own policies.'],
+                    ['icon' => 'fa-indian-rupee-sign', 'title' => 'Clear rupee pricing', 'text' => 'See the original fee, your price and exactly how much you save.'],
+                    ['icon' => 'fa-file-contract', 'title' => 'Terms up front', 'text' => 'Validity, refunds and booking rules are listed on every exam page.'],
+                    ['icon' => 'fa-headset', 'title' => 'Help when you need it', 'text' => 'Ask us anything about vouchers, booking or your order.'],
+                ] as $point)
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="trust-card">
+                            <div class="trust-icon"><i class="fa-solid {{ $point['icon'] }}"></i></div>
+                            <h3 class="trust-title">{{ $point['title'] }}</h3>
+                            <p class="trust-text">{{ $point['text'] }}</p>
+                        </div>
+                    </div>
+                @endforeach
             </div>
         </div>
     </section>
 
-    <section class="container py-5">
-        <h3 class="section-title text-center">What Our Learners Say</h3>
-        <p class="section-subtitle text-center">Real feedback from professionals who got certified with us.</p>
-        <div class="row g-4">
-            @foreach ([
-                ['name' => 'Ayesha Khan', 'role' => 'Project Manager', 'text' => 'The PMP exam bundle was exactly what I needed. Clear pricing and instant access made the process seamless.'],
-                ['name' => 'Daniel Osei', 'role' => 'Cloud Engineer', 'text' => 'Got my AWS certification through this platform. The offer pricing saved me a good amount too!'],
-                ['name' => 'Priya Sharma', 'role' => 'QA Lead', 'text' => 'Simple checkout, no hassle. Highly recommend for anyone looking to get certified quickly.'],
-            ] as $testimonial)
-                <div class="col-md-4">
-                    <div class="card testimonial-card p-4 h-100">
-                        <i class="fa-solid fa-quote-left text-brand mb-3"></i>
-                        <p class="text-muted small">{{ $testimonial['text'] }}</p>
-                        <div class="mt-auto">
-                            <h6 class="mb-0">{{ $testimonial['name'] }}</h6>
-                            <span class="text-muted small">{{ $testimonial['role'] }}</span>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    </section>
-
     @if ($faqs->isNotEmpty())
-        <section class="bg-light py-5" id="faqs">
-            <div class="container" style="max-width: 800px;">
-                <h3 class="section-title text-center">Frequently Asked Questions</h3>
-                <p class="section-subtitle text-center">Answers to common questions from our learners.</p>
+        <section class="py-5" id="faqs">
+            <div class="container" style="max-width: 820px;">
+                <h2 class="section-title text-center">Frequently asked questions</h2>
+                <p class="section-subtitle text-center">Answers to common questions about vouchers and booking.</p>
                 <div class="accordion faq-accordion" id="homeFaqAccordion">
                     @foreach ($faqs as $index => $faq)
                         <div class="accordion-item mb-2 border rounded">
-                            <h2 class="accordion-header">
+                            <h3 class="accordion-header">
                                 <button class="accordion-button {{ $index > 0 ? 'collapsed' : '' }}" type="button" data-bs-toggle="collapse" data-bs-target="#homeFaq{{ $faq->id }}">
                                     {{ $faq->question }}
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="homeFaq{{ $faq->id }}" class="accordion-collapse collapse {{ $index === 0 ? 'show' : '' }}" data-bs-parent="#homeFaqAccordion">
                                 <div class="accordion-body text-muted small">{!! $faq->answer !!}</div>
                             </div>
@@ -162,32 +209,26 @@
         </section>
     @endif
 
-    <section class="container py-5" id="contact">
-        <div class="row g-4 align-items-center">
-            <div class="col-lg-6">
-                <h3 class="section-title">Get In Touch</h3>
-                <p class="text-muted">Have questions about a certification or exam? Reach out to our team.</p>
-                <ul class="list-unstyled">
-                    @if ($setting->contact_email)<li class="mb-2"><i class="fa-solid fa-envelope text-brand me-2"></i>{{ $setting->contact_email }}</li>@endif
-                    @if ($setting->contact_phone)<li class="mb-2"><i class="fa-solid fa-phone text-brand me-2"></i>{{ $setting->contact_phone }}</li>@endif
-                    @if ($setting->address)<li class="mb-2"><i class="fa-solid fa-location-dot text-brand me-2"></i>{{ $setting->address }}</li>@endif
-                </ul>
+    {{-- Contact: real channels only (the old form did not send anything) --}}
+    <section class="container pb-5" id="contact">
+        <div class="contact-band">
+            <div>
+                <h2 class="contact-band-title">Not sure which exam or voucher you need?</h2>
+                <p class="contact-band-text mb-0">Tell us your goal and we will point you to the right certification and help you book it.</p>
             </div>
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-sm p-4">
-                    <form onsubmit="return false;">
-                        <div class="mb-3">
-                            <input type="text" class="form-control" placeholder="Your Name">
-                        </div>
-                        <div class="mb-3">
-                            <input type="email" class="form-control" placeholder="Your Email">
-                        </div>
-                        <div class="mb-3">
-                            <textarea class="form-control" rows="4" placeholder="Your Message"></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-brand w-100">Send Message</button>
-                    </form>
-                </div>
+            <div class="contact-band-actions">
+                @if ($whatsappUrl)
+                    <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="btn btn-whatsapp"><i class="fa-brands fa-whatsapp me-2"></i>WhatsApp us</a>
+                @endif
+                @if ($setting->contact_email)
+                    <a href="mailto:{{ $setting->contact_email }}" class="btn btn-light"><i class="fa-regular fa-envelope me-2"></i>{{ $setting->contact_email }}</a>
+                @endif
+                @if ($setting->contact_phone)
+                    <a href="tel:{{ preg_replace('/[^\d+]/', '', $setting->contact_phone) }}" class="btn btn-light"><i class="fa-solid fa-phone me-2"></i>{{ $setting->contact_phone }}</a>
+                @endif
+                @if (! $whatsappUrl && ! $setting->contact_email && ! $setting->contact_phone)
+                    <a href="{{ route('guide') }}" class="btn btn-light">Read the booking guide</a>
+                @endif
             </div>
         </div>
     </section>

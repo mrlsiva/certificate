@@ -15,25 +15,41 @@ class HomeController extends Controller
     {
         $setting = Setting::current();
 
-        $popularCertificates = Certificate::active()->ordered()->take(8)->get();
+        // Vendors with exams on sale come first, so visitors don't land on empty "0 exams" pages.
+        $popularCertificates = Certificate::active()
+            ->withCount(['exams' => fn ($q) => $q->active()])
+            ->orderByDesc('exams_count')
+            ->ordered()
+            ->take(8)
+            ->get();
 
+        // Top offers: admin-labelled exams first, then the biggest discounts.
         $featuredExams = Exam::with('certificate')
             ->active()
-            ->whereNotNull('offer_label')
-            ->ordered()
-            ->take(6)
-            ->get();
+            ->get()
+            ->sortByDesc(fn (Exam $exam) => [$exam->offer_label ? 1 : 0, $exam->savingsPercent()])
+            ->take(4)
+            ->values();
 
         $latestExams = Exam::with('certificate')
             ->active()
+            ->whereNotIn('id', $featuredExams->pluck('id'))
             ->latest()
             ->take(8)
             ->get();
 
         $faqs = Faq::active()->ordered()->take(8)->get();
 
+        $activeExams = Exam::active()->get(['id', 'actual_price', 'discounted_price']);
+        $stats = [
+            'certificates' => Certificate::active()->count(),
+            'exams' => $activeExams->count(),
+            'maxSavePercent' => (int) $activeExams->max(fn (Exam $exam) => $exam->savingsPercent()),
+        ];
+
         return view('frontend.home', compact(
             'setting',
+            'stats',
             'popularCertificates',
             'featuredExams',
             'latestExams',

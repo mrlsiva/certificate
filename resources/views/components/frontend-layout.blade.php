@@ -3,6 +3,8 @@
     $setting = \App\Models\Setting::current();
     $pageTitle = $title ? $title.' · '.$setting->site_name : $setting->site_name;
     $pageDescription = $description ?: 'Browse and purchase professional certifications and exams on '.$setting->site_name.'.';
+    // A logo uploaded in Admin > Settings wins; otherwise use the bundled brand logo.
+    $logoUrl = $setting->site_logo ? asset('storage/'.$setting->site_logo) : asset('assets/img/logo-header.png');
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -11,6 +13,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $pageTitle }}</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/img/favicon-32.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/img/apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#4338ca">
     <meta name="description" content="{{ $pageDescription }}">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -18,11 +23,11 @@
     <link href="{{ asset('assets/css/frontend.css') }}" rel="stylesheet">
     @stack('styles')
 </head>
-<body>
+<body class="{{ request()->routeIs('exams.show') ? 'has-buy-bar' : '' }}">
     <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top py-3">
         <div class="container">
             <a class="navbar-brand" href="{{ route('home') }}">
-                <i class="fa-solid fa-certificate me-1"></i> {{ $setting->site_name }}
+                <img src="{{ $logoUrl }}" alt="{{ $setting->site_name }}" class="site-logo" width="182" height="44">
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
                 <span class="navbar-toggler-icon"></span>
@@ -108,7 +113,7 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-lg-4">
-                    <h5 class="text-white"><i class="fa-solid fa-certificate me-1"></i> {{ $setting->site_name }}</h5>
+                    <img src="{{ asset('assets/img/logo-white.png') }}" alt="{{ $setting->site_name }}" class="site-logo-footer" width="182" height="44" loading="lazy">
                     <p class="small mt-3">Your trusted marketplace for professional certifications and exams. Learn, get certified, and advance your career.</p>
                     <div class="d-flex gap-3 fs-5">
                         @if ($setting->facebook_url)<a href="{{ $setting->facebook_url }}" target="_blank"><i class="fa-brands fa-facebook"></i></a>@endif
@@ -146,6 +151,13 @@
             <p class="small text-center mb-0">&copy; {{ date('Y') }} {{ $setting->site_name }}. All rights reserved.</p>
         </div>
     </footer>
+
+    @if ($setting->whatsapp_number)
+        <a href="https://wa.me/{{ preg_replace('/\D/', '', $setting->whatsapp_number) }}" target="_blank" rel="noopener"
+            class="whatsapp-float" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp">
+            <i class="fa-brands fa-whatsapp"></i>
+        </a>
+    @endif
 
     <script>
         window.flashMessages = [

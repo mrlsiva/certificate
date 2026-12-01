@@ -37,7 +37,9 @@ class ExamController extends Controller
             ->take(4)
             ->get();
 
-        return view('frontend.exams.show', compact('exam', 'faqs', 'relatedExams'));
+        $hasQuestions = $exam->questions()->exists();
+
+        return view('frontend.exams.show', compact('exam', 'faqs', 'relatedExams', 'hasQuestions'));
     }
 
     public function dumps(Exam $exam): View

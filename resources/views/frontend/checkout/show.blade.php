@@ -71,18 +71,18 @@
                     <hr>
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted">Actual Price</span>
-                        <span>${{ number_format((float) $exam->actual_price, 2) }}</span>
+                        <span>@inr($exam->actual_price)</span>
                     </div>
                     @if ((float) $exam->discounted_price < (float) $exam->actual_price)
                         <div class="d-flex justify-content-between mb-2 text-danger">
                             <span>Discount</span>
-                            <span>-${{ number_format((float) $exam->actual_price - (float) $exam->discounted_price, 2) }}</span>
+                            <span>-@inr($exam->savingsAmount())</span>
                         </div>
                     @endif
                     <hr>
                     <div class="d-flex justify-content-between fw-bold fs-5">
                         <span>Total</span>
-                        <span>${{ number_format((float) $exam->discounted_price, 2) }}</span>
+                        <span>@inr($exam->discounted_price)</span>
                     </div>
                 </div>
             </div>

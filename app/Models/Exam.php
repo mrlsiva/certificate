@@ -64,6 +64,18 @@ class Exam extends Model
         };
     }
 
+    public function savingsAmount(): float
+    {
+        return max((float) $this->actual_price - (float) $this->discounted_price, 0);
+    }
+
+    public function savingsPercent(): int
+    {
+        $actual = (float) $this->actual_price;
+
+        return $actual > 0 ? (int) round($this->savingsAmount() * 100 / $actual) : 0;
+    }
+
     public function certificate(): BelongsTo
     {
         return $this->belongsTo(Certificate::class);

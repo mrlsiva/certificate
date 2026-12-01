@@ -11,10 +11,10 @@
             <div class="col-lg-8">
                 <h4 class="mb-3">How it works</h4>
                 <ol class="text-muted">
-                    <li class="mb-2">Browse certificates and choose the exam that matches your goal.</li>
-                    <li class="mb-2">Review the exam details and, if available, the question &amp; answer dumps.</li>
-                    <li class="mb-2">Complete checkout to get instant access to your exam materials.</li>
-                    <li class="mb-2">Reach out to our support team on WhatsApp any time you need help.</li>
+                    <li class="mb-2">Search by exam code or browse by vendor to find the exam that matches your goal.</li>
+                    <li class="mb-2">Check the exam details and terms, and try the free practice questions where available.</li>
+                    <li class="mb-2">Buy your voucher at the discounted price. It is sent to you after payment confirmation.</li>
+                    <li class="mb-2">Use your voucher to book the exam with the vendor. We guide you through scheduling if you need help.</li>
                 </ol>
             </div>
 

@@ -1,5 +1,5 @@
 @props(['certificate'])
-<div class="card certificate-card p-3">
+<div class="card certificate-card p-3 h-100">
     <a href="{{ route('certificates.show', $certificate) }}" class="text-decoration-none text-dark">
         <div class="d-flex align-items-center gap-3 mb-3">
             <div class="certificate-logo-wrap">
