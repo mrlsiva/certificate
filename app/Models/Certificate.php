@@ -52,7 +52,7 @@ class Certificate extends Model
 
     public function scopeOrdered($query)
     {
-        return $query->orderBy('sort_order')->orderByDesc('id');
+        return $query->orderByRaw('sort_order = 0')->orderBy('sort_order')->orderByDesc('id');
     }
 
     public function getRouteKeyName(): string

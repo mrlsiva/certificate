@@ -196,6 +196,8 @@
                 renderDiscussion();
 
                 $('data-prev').disabled = index === 0;
+                $('data-next').disabled = !canAdvance(q);
+                $('data-next').title = canAdvance(q) ? '' : 'Choose and submit an answer to continue';
                 $('data-next').innerHTML = index === questions.length - 1
                     ? 'Start Over <i class="fa-solid fa-rotate-right ms-1"></i>'
                     : 'Next <i class="fa-solid fa-chevron-right ms-1"></i>';
@@ -203,6 +205,9 @@
             }
 
             var NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+
+            // Questions with options must be answered (chosen + submitted) before moving on.
+            function canAdvance(q) { return !q.has_options || !!st(q).selected; }
 
             function picks(s) { return s.selected || s.pick || []; }
             function listText(arr) { return arr.length ? arr.join(', ') : '-'; }
@@ -459,6 +464,7 @@
                 if (index > 0) { index--; render(); scrollToQuiz(); }
             });
             $('data-next').addEventListener('click', function () {
+                if (!canAdvance(current())) return;
                 if (index < questions.length - 1) { index++; render(); scrollToQuiz(); }
                 else { window.location.reload(); }
             });

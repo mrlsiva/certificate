@@ -83,13 +83,13 @@ class Exam extends Model
 
     public function sections(): HasMany
     {
-        return $this->hasMany(ExamSection::class)->orderBy('sort_order');
+        return $this->hasMany(ExamSection::class)->orderByRaw('sort_order = 0')->orderBy('sort_order');
     }
 
     public function questions(): HasMany
     {
         // id as tie-breaker keeps question numbers stable for SEO URLs and listings.
-        return $this->hasMany(ExamQuestion::class)->orderBy('sort_order')->orderBy('id');
+        return $this->hasMany(ExamQuestion::class)->orderByRaw('sort_order = 0')->orderBy('sort_order')->orderBy('id');
     }
 
     public function faqs(): HasMany
@@ -104,7 +104,7 @@ class Exam extends Model
 
     public function scopeOrdered($query)
     {
-        return $query->orderBy('sort_order')->orderByDesc('id');
+        return $query->orderByRaw('sort_order = 0')->orderBy('sort_order')->orderByDesc('id');
     }
 
     public function getRouteKeyName(): string
