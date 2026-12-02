@@ -930,6 +930,70 @@ footer.site-footer a:hover {
     box-shadow: 0 25px 50px -20px rgba(0, 0, 0, .5);
 }
 
+/* Hero banner carousel (Admin > Banners) */
+.hero-banners {
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background: rgba(255, 255, 255, .08);
+    box-shadow: 0 25px 50px -20px rgba(0, 0, 0, .5);
+}
+
+.hero-banners .carousel-item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+}
+
+.hero-banners .carousel-indicators { margin-bottom: .75rem; }
+
+.hero-banners .carousel-indicators [data-bs-target] {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 0;
+    margin: 0 4px;
+    background-color: #fff;
+    opacity: .55;
+    transition: width .3s ease, opacity .3s ease;
+}
+
+.hero-banners .carousel-indicators .active {
+    width: 22px;
+    border-radius: 999px;
+    opacity: 1;
+}
+
+.hero-banners .carousel-control-prev,
+.hero-banners .carousel-control-next {
+    width: 3.25rem;
+    opacity: 0;
+    transition: opacity .25s ease;
+}
+
+.hero-banners:hover .carousel-control-prev,
+.hero-banners:hover .carousel-control-next,
+.hero-banners .carousel-control-prev:focus-visible,
+.hero-banners .carousel-control-next:focus-visible { opacity: 1; }
+
+.hero-banner-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .92);
+    color: #1e1b4b;
+    font-size: .85rem;
+    box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .4);
+}
+
+@media (hover: none) {
+    .hero-banners .carousel-control-prev,
+    .hero-banners .carousel-control-next { opacity: 1; }
+}
+
 .home-hero-card-title { font-weight: 800; font-size: 1.15rem; margin-bottom: 1.1rem; }
 
 /* Stats */
@@ -1248,3 +1312,20 @@ footer.site-footer a:hover {
 .question-index a { color: #1f2937; text-decoration: none; }
 .question-index a:hover { color: var(--brand-primary); text-decoration: underline; }
 @media (max-width: 767.98px) { .question-index { columns: 1; } }
+
+/* Scroll reveal (classes added by frontend.js; uses `translate` so hover `transform`s still work) */
+.reveal {
+    opacity: 0;
+    translate: 0 28px;
+    transition: opacity .6s ease, translate .6s cubic-bezier(.22, .61, .36, 1),
+        background-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; translate: none; transition: none; }
+}

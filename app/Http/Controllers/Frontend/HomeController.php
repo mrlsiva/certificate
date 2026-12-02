@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\Banner;
 use App\Models\Certificate;
 use App\Models\Exam;
 use App\Models\Faq;
@@ -40,6 +41,8 @@ class HomeController extends Controller
 
         $faqs = Faq::active()->ordered()->take(8)->get();
 
+        $banners = Banner::active()->ordered()->get();
+
         $activeExams = Exam::active()->get(['id', 'actual_price', 'discounted_price']);
         $stats = [
             'certificates' => Certificate::active()->count(),
@@ -54,6 +57,7 @@ class HomeController extends Controller
             'featuredExams',
             'latestExams',
             'faqs',
+            'banners',
         ));
     }
 }

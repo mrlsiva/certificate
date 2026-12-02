@@ -33,6 +33,9 @@
                 <a class="nav-link {{ request()->routeIs('admin.faqs.*') ? 'active' : '' }}" href="{{ route('admin.faqs.index') }}">
                     <i class="fa-solid fa-circle-question"></i> FAQs
                 </a>
+                <a class="nav-link {{ request()->routeIs('admin.banners.*') ? 'active' : '' }}" href="{{ route('admin.banners.index') }}">
+                    <i class="fa-solid fa-images"></i> Banners
+                </a>
                 <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">
                     <i class="fa-solid fa-cart-shopping"></i> Orders
                 </a>

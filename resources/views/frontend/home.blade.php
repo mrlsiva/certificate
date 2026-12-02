@@ -38,6 +38,41 @@
                 </div>
 
                 <div class="col-lg-5">
+                    @if ($banners->isNotEmpty())
+                    {{-- Admin-managed banners (Admin > Banners) --}}
+                    <div id="heroBanners" class="carousel slide hero-banners" data-bs-ride="carousel" data-bs-interval="4000">
+                        @if ($banners->count() > 1)
+                            <div class="carousel-indicators">
+                                @foreach ($banners as $banner)
+                                    <button type="button" data-bs-target="#heroBanners" data-bs-slide-to="{{ $loop->index }}" @class(['active' => $loop->first]) @if ($loop->first) aria-current="true" @endif aria-label="Slide {{ $loop->iteration }}"></button>
+                                @endforeach
+                            </div>
+                        @endif
+                        <div class="carousel-inner">
+                            @foreach ($banners as $banner)
+                                <div @class(['carousel-item', 'active' => $loop->first])>
+                                    @if ($banner->link)
+                                        <a href="{{ $banner->link }}" @if (Str::startsWith($banner->link, ['http://', 'https://']) && ! Str::startsWith($banner->link, url('/'))) target="_blank" rel="noopener" @endif>
+                                    @endif
+                                    <img src="{{ asset('storage/'.$banner->image) }}" alt="{{ $banner->title ?? 'Offer banner' }}" @if (! $loop->first) loading="lazy" @endif>
+                                    @if ($banner->link)
+                                        </a>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                        @if ($banners->count() > 1)
+                            <button class="carousel-control-prev" type="button" data-bs-target="#heroBanners" data-bs-slide="prev">
+                                <span class="hero-banner-arrow"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></span>
+                                <span class="visually-hidden">Previous</span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#heroBanners" data-bs-slide="next">
+                                <span class="hero-banner-arrow"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+                                <span class="visually-hidden">Next</span>
+                            </button>
+                        @endif
+                    </div>
+                    @else
                     <div class="home-hero-card">
                         <div class="home-hero-card-title">Why buy your voucher here?</div>
                         <ul class="check-list mb-0">
@@ -54,6 +89,7 @@
                             <a href="{{ route('certificates.index') }}" class="btn btn-brand w-100 mt-4">Browse all exams</a>
                         @endif
                     </div>
+                    @endif
                 </div>
             </div>
         </div>

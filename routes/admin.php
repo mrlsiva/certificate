@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\Auth\ForgotPasswordController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Auth\ResetPasswordController;
+use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\CertificateController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -36,6 +37,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('certificates/{certificate}/exams', [ExamController::class, 'byCertificate'])->name('certificates.exams');
 
         Route::resource('faqs', FaqController::class)->except(['show']);
+
+        Route::resource('banners', BannerController::class)->except(['show']);
+        Route::post('banners/{banner}/toggle-status', [BannerController::class, 'toggleStatus'])->name('banners.toggle-status');
 
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
