@@ -93,6 +93,30 @@
                 </div>
             </div>
         </div>
+
+        {{-- Scrolling vendor logos (certificates with a logo), part of the hero --}}
+        @if ($logoCertificates->isNotEmpty())
+            <div class="logo-marquee" role="region" aria-label="Certification vendors">
+                <p class="logo-marquee-label">Exam vouchers for <strong>{{ $logoCertificates->count() }}+</strong> leading certification vendors</p>
+                <div class="logo-marquee-viewport">
+                    <div class="logo-marquee-track">
+                        {{-- Rendered twice so the loop is seamless; the copy is hidden from screen readers. --}}
+                        @foreach ([false, true] as $isCopy)
+                            <ul class="logo-marquee-list" @if ($isCopy) aria-hidden="true" @endif>
+                                @foreach ($logoCertificates as $certificate)
+                                    <li>
+                                        <a href="{{ route('certificates.show', $certificate) }}" class="logo-marquee-item" @if ($isCopy) tabindex="-1" @endif>
+                                            <img src="{{ asset('storage/'.$certificate->logo) }}" alt="" loading="lazy">
+                                            <span>{{ $certificate->name }}</span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        @endif
     </section>
 
     <section class="container py-5">
@@ -156,23 +180,27 @@
     @endif
 
     {{-- How it works --}}
-    <section class="section-soft py-5">
+    <section class="how-section">
         <div class="container">
-            <h2 class="section-title text-center">How it works</h2>
-            <p class="section-subtitle text-center">From choosing your exam to sitting it, in four simple steps.</p>
-            <div class="row g-4">
+            <div class="text-center mb-5">
+                <span class="how-eyebrow">Simple process</span>
+                <h2 class="how-title">How it works</h2>
+                <p class="how-sub">From choosing your exam to sitting it, in four simple steps.</p>
+            </div>
+            <div class="row g-4 how-steps">
                 @foreach ([
                     ['icon' => 'fa-magnifying-glass', 'title' => 'Find your exam', 'text' => 'Search by exam code or browse by vendor to find the right certification.'],
                     ['icon' => 'fa-file-lines', 'title' => 'Practice for free', 'text' => 'Try real-style practice questions and see how the community answered.'],
                     ['icon' => 'fa-ticket', 'title' => 'Buy your voucher', 'text' => 'Pay a discounted price. Your voucher is sent after payment confirmation.'],
                     ['icon' => 'fa-calendar-check', 'title' => 'Book with our help', 'text' => 'We guide you through scheduling your exam with the vendor.'],
                 ] as $i => $step)
-                    <div class="col-sm-6 col-lg-3">
-                        <div class="step-card">
-                            <span class="step-number">{{ $i + 1 }}</span>
-                            <div class="step-icon"><i class="fa-solid {{ $step['icon'] }}"></i></div>
-                            <h3 class="step-title">{{ $step['title'] }}</h3>
-                            <p class="step-text">{{ $step['text'] }}</p>
+                    <div class="col-sm-6 col-lg-3 how-col">
+                        <div class="how-step">
+                            <div class="how-step-icon"><i class="fa-solid {{ $step['icon'] }}" aria-hidden="true"></i></div>
+                            <span class="how-step-label">Step {{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                            <h3 class="how-step-title">{{ $step['title'] }}</h3>
+                            <p class="how-step-text">{{ $step['text'] }}</p>
+                            <span class="how-step-num" aria-hidden="true">{{ $i + 1 }}</span>
                         </div>
                     </div>
                 @endforeach

@@ -21,7 +21,7 @@
         </div>
     </section>
 
-    <section class="container py-5">
+    <section class="container">
         <div class="row g-4">
             @forelse ($certificates as $certificate)
                 <div class="col-6 col-md-4 col-lg-3">

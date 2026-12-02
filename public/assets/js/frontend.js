@@ -21,7 +21,7 @@ $(function () {
 
     var selector = [
         '.section-head', '.section-title', '.stat-strip', '.cert-tile', '.exam-card',
-        '.step-card', '.trust-card', '.faq-accordion .accordion-item', '.contact-band'
+        '.how-step', '.step-card', '.trust-card', '.faq-accordion .accordion-item', '.contact-band'
     ].join(',');
 
     function init() {

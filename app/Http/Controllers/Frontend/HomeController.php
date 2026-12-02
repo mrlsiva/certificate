@@ -43,6 +43,9 @@ class HomeController extends Controller
 
         $banners = Banner::active()->ordered()->get();
 
+        // Scrolling vendor logo strip under the hero.
+        $logoCertificates = Certificate::active()->whereNotNull('logo')->ordered()->get(['id', 'name', 'slug', 'logo']);
+
         $activeExams = Exam::active()->get(['id', 'actual_price', 'discounted_price']);
         $stats = [
             'certificates' => Certificate::active()->count(),
@@ -58,6 +61,7 @@ class HomeController extends Controller
             'latestExams',
             'faqs',
             'banners',
+            'logoCertificates',
         ));
     }
 }
