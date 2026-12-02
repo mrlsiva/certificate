@@ -59,7 +59,8 @@ class ExamController extends Controller
                 ]);
             }
 
-            foreach (array_values($questions) as $order => $question) {
+            // The admin form lists questions newest first; reverse so Question 1 is saved first.
+            foreach (array_reverse(array_values($questions)) as $order => $question) {
                 $exam->questions()->create($this->questionAttributes($question, $order));
             }
         });
@@ -104,7 +105,8 @@ class ExamController extends Controller
 
             $keepQuestionIds = [];
 
-            foreach (array_values($questions) as $order => $question) {
+            // The admin form lists questions newest first; reverse so Question 1 is saved first.
+            foreach (array_reverse(array_values($questions)) as $order => $question) {
                 $questionModel = $exam->questions()->updateOrCreate(
                     ['id' => $question['id'] ?? null],
                     $this->questionAttributes($question, $order)

@@ -12,7 +12,7 @@
 @endphp
 <div class="question-block border rounded p-3 mb-3">
     <div class="d-flex justify-content-between mb-2">
-        <h6 class="mb-0">{{ $heading }}</h6>
+        <h6 class="mb-0 question-heading">{{ $heading }}</h6>
         <button type="button" class="btn btn-sm btn-outline-danger remove-question"><i class="fa-solid fa-trash"></i></button>
     </div>
     <input type="hidden" name="questions[{{ $i }}][id]" value="{{ $question['id'] ?? '' }}">

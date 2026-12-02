@@ -125,3 +125,23 @@ body {
         margin-left: 0;
     }
 }
+
+/* Save / Cancel bar pinned to the bottom of add & edit forms */
+.form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 1.5rem -1.5rem -1.5rem;
+    padding: .85rem 1.5rem;
+    background: rgba(255, 255, 255, .96);
+    backdrop-filter: blur(6px);
+    border-top: 1px solid #e5e7eb;
+    box-shadow: 0 -8px 20px -12px rgba(17, 24, 39, .25);
+}
+
+/* Exam form: newly added question */
+.question-block { scroll-margin-top: 90px; transition: box-shadow .4s ease, border-color .4s ease; }
+.question-block-new { border-color: #4338ca !important; box-shadow: 0 0 0 4px rgba(67, 56, 202, .15); }

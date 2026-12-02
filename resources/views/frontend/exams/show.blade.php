@@ -43,59 +43,120 @@
             ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
         @endif
     @endpush
-    <section class="page-hero">
+    @php
+        $certificate = $exam->certificate;
+        $whatsappLink = $setting->whatsapp_number
+            ? 'https://wa.me/'.preg_replace('/\D/', '', $setting->whatsapp_number).'?text='.rawurlencode('Hi, I have a question about '.$exam->title)
+            : null;
+    @endphp
+
+    {{-- Hero --}}
+    <section class="cert-hero ex-hero">
         <div class="container">
-            <nav class="page-crumbs" aria-label="Breadcrumb">
-                <a href="{{ route('home') }}">Home</a>
-                <i class="fa-solid fa-chevron-right"></i>
-                <a href="{{ route('certificates.show', $exam->certificate) }}">{{ $exam->certificate->name }}</a>
+            <nav aria-label="breadcrumb">
+                <ol class="cert-hero-crumbs">
+                    <li><a href="{{ route('home') }}">Home</a></li>
+                    <li><a href="{{ route('certificates.index') }}">Certificates</a></li>
+                    <li><a href="{{ route('certificates.show', $certificate) }}">{{ $certificate->name }}</a></li>
+                    <li aria-current="page">{{ Str::limit($exam->title, 40) }}</li>
+                </ol>
             </nav>
-            <h1 class="page-hero-title">{{ $exam->title }}</h1>
-            @if ($exam->short_description)
-                <p class="page-hero-sub">{{ Str::limit($exam->short_description, 220) }}</p>
-            @endif
-            <div class="hero-chips mt-3">
-                @if ($savePercent > 0)<span class="hero-chip hero-chip-accent"><i class="fa-solid fa-tag"></i>{{ $savePercent }}% off</span>@endif
-                <span class="hero-chip"><i class="fa-solid fa-shield-halved"></i>Genuine voucher</span>
-                <span class="hero-chip"><i class="fa-regular fa-calendar-check"></i>Booking guidance</span>
-                @if ($hasQuestions)<span class="hero-chip"><i class="fa-regular fa-file-lines"></i>Free practice questions</span>@endif
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <a href="{{ route('certificates.show', $certificate) }}" class="ex-vendor">
+                        <span class="ex-vendor-logo">
+                            @if ($certificate->logo)
+                                <img src="{{ asset('storage/'.$certificate->logo) }}" alt="">
+                            @else
+                                <i class="fa-solid fa-award" aria-hidden="true"></i>
+                            @endif
+                        </span>
+                        {{ $certificate->name }}
+                        @if ($exam->offer_label)
+                            <span class="ex-vendor-label">{{ $exam->offer_label }}</span>
+                        @endif
+                    </a>
+
+                    <h1 class="cert-hero-title">{{ $exam->title }}</h1>
+                    @if ($exam->short_description)
+                        <p class="cert-hero-desc">{{ Str::limit($exam->short_description, 220) }}</p>
+                    @endif
+
+                    <div class="ex-chips">
+                        @if ($savePercent > 0)<span class="ex-chip ex-chip-accent"><i class="fa-solid fa-tag" aria-hidden="true"></i>{{ $savePercent }}% off</span>@endif
+                        <span class="ex-chip"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Genuine voucher</span>
+                        <span class="ex-chip"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i>Booking guidance</span>
+                        @if ($hasQuestions)<span class="ex-chip"><i class="fa-regular fa-file-lines" aria-hidden="true"></i>Free practice questions</span>@endif
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <section class="container py-5">
+    <section class="container pb-5 ex-body">
         <div class="row g-4 g-lg-5">
-            <div class="col-lg-8">
+            <div class="col-lg-8 ex-main">
+                {{-- Buying steps --}}
+                <div class="ex-steps">
+                    @foreach ([
+                        ['fa-cart-shopping', 'Buy voucher', 'Pay the discounted price securely.'],
+                        ['fa-envelope-open-text', 'Get your code', 'Voucher sent after payment confirmation.'],
+                        ['fa-calendar-check', 'Book the exam', 'We guide you through scheduling.'],
+                    ] as [$icon, $title, $text])
+                        <div class="ex-step">
+                            <span class="ex-step-icon"><i class="fa-solid {{ $icon }}" aria-hidden="true"></i></span>
+                            <div>
+                                <strong>{{ $loop->iteration }}. {{ $title }}</strong>
+                                <span>{{ $text }}</span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
                 @if ($exam->description)
-                    <h4 class="mb-3">Description</h4>
-                    <div class="text-muted mb-5">{!! $exam->description !!}</div>
+                    <div class="ex-block">
+                        <h2 class="ex-block-title"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>About this exam voucher</h2>
+                        <div class="ex-richtext">{!! $exam->description !!}</div>
+                    </div>
+                @endif
+
+                @if ($hasQuestions)
+                    <a href="{{ route('exams.dumps', $exam) }}" class="ex-practice">
+                        <span class="ex-practice-icon"><i class="fa-solid fa-brain" aria-hidden="true"></i></span>
+                        <span class="ex-practice-text">
+                            <strong>Check you're ready, for free</strong>
+                            <span>Try real-style practice questions for {{ $exam->title }} and see how others answered.</span>
+                        </span>
+                        <span class="ex-practice-cta">Start practice <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></span>
+                    </a>
                 @endif
 
                 @if ($exam->terms_conditions)
-                    <div class="accordion mb-5" id="termsAccordion">
-                        <div class="accordion-item border rounded">
+                    <div class="accordion ex-accordion mb-4" id="termsAccordion">
+                        <div class="accordion-item">
                             <h2 class="accordion-header">
                                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#termsCollapse">
-                                    Terms &amp; Conditions
+                                    <i class="fa-solid fa-file-contract me-2 text-brand" aria-hidden="true"></i>Terms &amp; Conditions
                                 </button>
                             </h2>
                             <div id="termsCollapse" class="accordion-collapse collapse" data-bs-parent="#termsAccordion">
-                                <div class="accordion-body text-muted small">{!! $exam->terms_conditions !!}</div>
+                                <div class="accordion-body ex-richtext small">{!! $exam->terms_conditions !!}</div>
                             </div>
                         </div>
                     </div>
                 @endif
 
                 @if ($faqs->isNotEmpty())
-                    <h4 class="mb-3">Frequently Asked Questions</h4>
-                    <div class="accordion faq-accordion mb-5" id="examFaqAccordion">
+                    <h2 class="ex-section-title">Frequently asked questions</h2>
+                    <div class="accordion faq-accordion ex-accordion mb-5" id="examFaqAccordion">
                         @foreach ($faqs as $index => $faq)
-                            <div class="accordion-item mb-2 border rounded">
-                                <h2 class="accordion-header">
+                            <div class="accordion-item">
+                                <h3 class="accordion-header">
                                     <button class="accordion-button {{ $index > 0 ? 'collapsed' : '' }}" type="button" data-bs-toggle="collapse" data-bs-target="#examFaq{{ $faq->id }}">
                                         {{ $faq->question }}
                                     </button>
-                                </h2>
+                                </h3>
                                 <div id="examFaq{{ $faq->id }}" class="accordion-collapse collapse {{ $index === 0 ? 'show' : '' }}" data-bs-parent="#examFaqAccordion">
                                     <div class="accordion-body text-muted small">{!! $faq->answer !!}</div>
                                 </div>
@@ -105,7 +166,12 @@
                 @endif
 
                 @if ($relatedExams->isNotEmpty())
-                    <h4 class="mb-3">Related Exams</h4>
+                    <div class="section-head mb-3">
+                        <div>
+                            <h2 class="ex-section-title mb-0">More {{ $certificate->name }} vouchers</h2>
+                        </div>
+                        <a href="{{ route('certificates.show', $certificate) }}" class="section-link">View all <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                    </div>
                     <div class="row g-4">
                         @foreach ($relatedExams as $related)
                             <div class="col-md-6">
@@ -117,51 +183,56 @@
             </div>
 
             <div class="col-lg-4">
-                <div class="price-panel" id="price-panel">
-                    @if ($exam->offer_label)
-                        <span class="offer-badge align-self-start mb-3">{{ $exam->offer_label }}</span>
-                    @endif
-
-                    <div class="price-panel-label">Exam voucher price</div>
-                    <div class="d-flex align-items-baseline flex-wrap gap-2 mb-1">
-                        <span class="price-panel-amount">@inr($exam->discounted_price)</span>
+                <aside class="ex-panel" id="price-panel">
+                    <div class="ex-panel-top">
                         @if ($savePercent > 0)
-                            <span class="price-actual">@inr($exam->actual_price)</span>
+                            <span class="ex-panel-ribbon">Save {{ $savePercent }}%</span>
+                        @endif
+                        <span class="ex-panel-label">Exam voucher price</span>
+                        <div class="ex-panel-price">
+                            <strong>@inr($exam->discounted_price)</strong>
+                            @if ($savePercent > 0)
+                                <s>@inr($exam->actual_price)</s>
+                            @endif
+                        </div>
+                        @if ($savePercent > 0)
+                            <span class="ex-panel-save"><i class="fa-solid fa-piggy-bank me-1" aria-hidden="true"></i>You save @inr($exam->savingsAmount())</span>
                         @endif
                     </div>
-                    @if ($savePercent > 0)
-                        <div class="price-panel-save">
-                            <i class="fa-solid fa-tag me-1"></i>You save @inr($exam->savingsAmount()) ({{ $savePercent }}% off)
+
+                    <div class="ex-panel-body">
+                        <a href="{{ route('checkout.show', $exam) }}" class="ex-buy-btn">
+                            Buy Voucher <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+                        </a>
+                        @if ($hasQuestions)
+                            <a href="{{ route('exams.dumps', $exam) }}" class="ex-ghost-btn">
+                                <i class="fa-regular fa-file-lines me-1" aria-hidden="true"></i> Try free practice questions
+                            </a>
+                        @endif
+
+                        <div class="ex-panel-heading">What you get</div>
+                        <ul class="ex-panel-list">
+                            <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Exam voucher for <strong>{{ $exam->title }}</strong></span></li>
+                            <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Step-by-step exam booking guidance</span></li>
+                            @if ($hasQuestions)<li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Free practice questions with community answers</span></li>@endif
+                            <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Help from our team on {{ $whatsappLink ? 'WhatsApp' : 'email' }}</span></li>
+                        </ul>
+
+                        <div class="ex-trust">
+                            <span><i class="fa-solid fa-lock" aria-hidden="true"></i>Secure</span>
+                            <span><i class="fa-solid fa-certificate" aria-hidden="true"></i>Genuine</span>
+                            <span><i class="fa-solid fa-headset" aria-hidden="true"></i>Support</span>
                         </div>
-                    @endif
 
-                    <a href="{{ route('checkout.show', $exam) }}" class="btn btn-brand btn-lg w-100 mt-3">
-                        Buy Voucher <i class="fa-solid fa-arrow-right ms-1"></i>
-                    </a>
-                    @if ($hasQuestions)
-                        <a href="{{ route('exams.dumps', $exam) }}" class="btn btn-outline-primary w-100 mt-2">
-                            <i class="fa-regular fa-file-lines me-1"></i> Try free practice questions
-                        </a>
-                    @endif
+                        <p class="ex-panel-note">Voucher delivered after payment confirmation, subject to availability.@if ($exam->terms_conditions) See terms below.@endif</p>
 
-                    <div class="price-panel-label mt-4 mb-2">What you get</div>
-                    <ul class="check-list">
-                        <li>Exam voucher for <strong>{{ $exam->title }}</strong></li>
-                        <li>Step-by-step exam booking guidance</li>
-                        @if ($hasQuestions)<li>Free practice questions with community answers</li>@endif
-                        <li>Help from our team on {{ $setting->whatsapp_number ? 'WhatsApp' : 'email' }}</li>
-                    </ul>
-                    <p class="price-panel-note mb-0">
-                        Voucher delivered after payment confirmation, subject to availability. See terms below.
-                    </p>
-
-                    @if ($setting->whatsapp_number)
-                        <a href="https://wa.me/{{ preg_replace('/\D/', '', $setting->whatsapp_number) }}?text={{ rawurlencode('Hi, I have a question about '.$exam->title) }}"
-                            target="_blank" rel="noopener" class="price-panel-help">
-                            <i class="fa-brands fa-whatsapp"></i> Questions? Chat with us before you buy
-                        </a>
-                    @endif
-                </div>
+                        @if ($whatsappLink)
+                            <a href="{{ $whatsappLink }}" target="_blank" rel="noopener" class="ex-panel-help">
+                                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Questions? Chat with us before you buy
+                            </a>
+                        @endif
+                    </div>
+                </aside>
             </div>
         </div>
     </section>

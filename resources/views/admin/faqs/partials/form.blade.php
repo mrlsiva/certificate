@@ -48,7 +48,7 @@
     </div>
 </div>
 
-<div class="mt-4">
+<div class="form-actions">
     <button type="submit" class="btn btn-primary px-4">
         <i class="fa-solid fa-floppy-disk me-1"></i> Save FAQ
     </button>

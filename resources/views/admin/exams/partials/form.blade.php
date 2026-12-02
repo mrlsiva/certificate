@@ -6,10 +6,12 @@
             : [];
     }
 
+    // Questions are listed newest first (last question on top), so "Add Question" lands at the top.
+    // The controller reverses the posted order back, so the dumps page keeps Question 1 first.
     $questionsData = old('questions');
     if (is_null($questionsData)) {
         $questionsData = isset($exam)
-            ? $exam->questions->map(fn ($q) => $q->only(['id', 'question', 'topic', 'options', 'correct_options', 'is_multiple', 'answer']))->toArray()
+            ? $exam->questions->reverse()->values()->map(fn ($q) => $q->only(['id', 'question', 'topic', 'options', 'correct_options', 'is_multiple', 'answer']))->toArray()
             : [];
     }
 @endphp
@@ -134,7 +136,7 @@
             <div class="card-body">
                 <div id="questions-container">
                     @foreach ($questionsData as $i => $question)
-                        @include('admin.exams.partials.question-block', ['i' => $i, 'question' => $question, 'heading' => 'Question '.$loop->iteration])
+                        @include('admin.exams.partials.question-block', ['i' => $i, 'question' => $question, 'heading' => 'Question '.($loop->count - $loop->index)])
                     @endforeach
                 </div>
                 <p class="text-muted small mb-0" id="no-questions-hint" style="{{ count($questionsData) ? 'display:none' : '' }}">
@@ -184,7 +186,7 @@
     </div>
 </div>
 
-<div class="mt-4">
+<div class="form-actions">
     <button type="submit" class="btn btn-primary px-4">
         <i class="fa-solid fa-floppy-disk me-1"></i> Save Exam
     </button>
@@ -287,11 +289,26 @@
             clone.querySelectorAll('[data-index="__INDEX__"]').forEach(function (el) { el.dataset.index = idx; });
             var textarea = clone.querySelector('.question-editor');
             textarea.id = 'question-editor-' + idx;
+            // Newest first: insert at the top so admins don't have to scroll to the bottom.
             var container = document.getElementById('questions-container');
-            container.appendChild(clone);
-            refreshOptions(container.lastElementChild.querySelector('.options-editor'));
+            container.insertBefore(clone, container.firstElementChild);
+            var block = container.firstElementChild;
+            refreshOptions(block.querySelector('.options-editor'));
             bindQuestionEditor(document.getElementById('question-editor-' + idx));
+            renumberQuestions();
+            block.classList.add('question-block-new');
+            block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(function () { block.classList.remove('question-block-new'); }, 2000);
         });
+
+        // Headings show the number the question will have on the dumps page (top = last).
+        function renumberQuestions() {
+            var blocks = document.querySelectorAll('#questions-container .question-block');
+            blocks.forEach(function (b, j) {
+                var h = b.querySelector('.question-heading');
+                if (h) h.textContent = 'Question ' + (blocks.length - j);
+            });
+        }
 
         // ---- Options editor: add/remove rows, single vs multiple answers ----
         var LETTERS = @json(\App\Models\ExamQuestion::LETTERS);
@@ -386,6 +403,7 @@
                 delete questionEditors[textarea.id];
             }
             block.remove();
+            renumberQuestions();
             if (!document.querySelectorAll('#questions-container .question-block').length) {
                 document.getElementById('no-questions-hint').style.display = '';
             }
