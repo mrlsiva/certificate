@@ -172,7 +172,7 @@
             <div class="row g-4">
                 @foreach ($featuredExams as $exam)
                     <div class="col-md-6 col-lg-3">
-                        <x-exam-card :exam="$exam" />
+                        <x-exam-card :exam="$exam" :index="$loop->index" />
                     </div>
                 @endforeach
             </div>
@@ -220,7 +220,7 @@
             <div class="row g-4">
                 @foreach ($latestExams as $exam)
                     <div class="col-md-6 col-lg-3">
-                        <x-exam-card :exam="$exam" />
+                        <x-exam-card :exam="$exam" :index="$loop->index" />
                     </div>
                 @endforeach
             </div>

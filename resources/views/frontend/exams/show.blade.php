@@ -109,7 +109,7 @@
                     <div class="row g-4">
                         @foreach ($relatedExams as $related)
                             <div class="col-md-6">
-                                <x-exam-card :exam="$related" />
+                                <x-exam-card :exam="$related" :index="$loop->index" />
                             </div>
                         @endforeach
                     </div>

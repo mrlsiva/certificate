@@ -35,7 +35,7 @@
                 <div class="row g-4">
                     @forelse ($certificate->exams as $exam)
                         <div class="col-md-6">
-                            <x-exam-card :exam="$exam" />
+                            <x-exam-card :exam="$exam" :index="$loop->index" />
                         </div>
                     @empty
                         <p class="text-muted">No exams available for this certificate yet.</p>

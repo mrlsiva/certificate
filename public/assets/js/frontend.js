@@ -20,7 +20,7 @@ $(function () {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     var selector = [
-        '.section-head', '.section-title', '.stat-strip', '.cert-tile', '.exam-card',
+        '.section-head', '.section-title', '.stat-strip', '.cert-tile', '.exam-card', '.deal-card',
         '.how-step', '.step-card', '.trust-card', '.faq-accordion .accordion-item', '.contact-band'
     ].join(',');
 

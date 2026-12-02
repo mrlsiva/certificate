@@ -1,33 +1,51 @@
-@props(['exam'])
-@php $savePercent = $exam->savingsPercent(); @endphp
-<div class="card exam-card h-100">
-    <div class="exam-card-body">
-        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-            <span class="exam-card-vendor">{{ $exam->certificate?->name }}</span>
-            @if ($exam->offer_label)
-                <span class="offer-badge">{{ $exam->offer_label }}</span>
+@props(['exam', 'index' => null])
+@php
+    $savePercent = $exam->savingsPercent();
+    // Colour theme: 20 hues 18° apart. Stepping 7 slots per card (7 and 20 share no factor)
+    // visits all 20 before repeating and keeps neighbouring cards ~126° apart on the colour wheel.
+    $position = $index ?? $exam->id;
+    $hue = (($position * 7 + 12) % 20) * 18;
+    // Yellows, limes, greens and cyans are bright, so they get darker shades to keep white text readable.
+    $lightness = ($hue >= 36 && $hue <= 190) ? 36 : 50;
+    $icons = ['fa-award', 'fa-server', 'fa-chart-column', 'fa-laptop', 'fa-cloud', 'fa-shield-halved', 'fa-database', 'fa-code'];
+    $icon = $icons[$position % count($icons)];
+    $certificate = $exam->certificate;
+@endphp
+<div class="deal-card" style="--h: {{ $hue }}; --l: {{ $lightness }}%;">
+    @if ($savePercent > 0)
+        <span class="deal-ribbon"><span>Save</span>{{ $savePercent }}%</span>
+    @endif
+
+    <div class="deal-brand">
+        @if ($certificate?->logo)
+            <img src="{{ asset('storage/'.$certificate->logo) }}" alt="" loading="lazy">
+        @else
+            <i class="fa-solid fa-award deal-brand-icon" aria-hidden="true"></i>
+        @endif
+        <span class="deal-brand-name">{{ $certificate?->name }}</span>
+    </div>
+
+    @if ($exam->offer_label)
+        <span class="deal-label">{{ $exam->offer_label }}</span>
+    @endif
+
+    <a href="{{ route('exams.show', $exam) }}" class="deal-title">{{ $exam->title }}</a>
+    <p class="deal-desc">{{ Str::limit((string) $exam->short_description, 120) }}</p>
+
+    <div class="deal-price-row">
+        <div class="deal-prices">
+            @if ($savePercent > 0)
+                <span class="deal-price-old">@inr($exam->actual_price)</span>
             @endif
+            <span class="deal-price">@inr($exam->discounted_price)</span>
         </div>
-        <a href="{{ route('exams.show', $exam) }}" class="text-decoration-none text-dark">
-            <h6 class="exam-card-title">{{ $exam->title }}</h6>
-        </a>
-        <p class="text-muted small mb-0 exam-card-desc">{{ Str::limit($exam->short_description, 90) }}</p>
+        <span class="deal-art" aria-hidden="true"><i class="fa-solid {{ $icon }}"></i></span>
     </div>
-    <div class="exam-card-footer">
-        <div class="d-flex align-items-end justify-content-between gap-2">
-            <div>
-                @if ($savePercent > 0)
-                    <span class="price-actual me-1">@inr($exam->actual_price)</span>
-                    <span class="save-pill">Save {{ $savePercent }}%</span>
-                @endif
-                <div class="price-discounted">@inr($exam->discounted_price)</div>
-            </div>
-            <button type="button" class="btn btn-sm btn-brand px-3" data-bs-toggle="modal" data-bs-target="#examViewModal"
-                data-details-url="{{ route('exams.show', $exam) }}"
-                data-dumps-url="{{ route('exams.dumps', $exam) }}"
-                data-guide-url="{{ route('guide') }}">
-                View <i class="fa-solid fa-chevron-right ms-1 small"></i>
-            </button>
-        </div>
-    </div>
+
+    <button type="button" class="deal-btn" data-bs-toggle="modal" data-bs-target="#examViewModal"
+        data-details-url="{{ route('exams.show', $exam) }}"
+        data-dumps-url="{{ route('exams.dumps', $exam) }}"
+        data-guide-url="{{ route('guide') }}">
+        View Deal <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+    </button>
 </div>

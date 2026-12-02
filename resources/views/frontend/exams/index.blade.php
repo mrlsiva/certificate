@@ -23,11 +23,11 @@
         </div>
     </section>
 
-    <section class="container py-5">
+    <section class="container">
         <div class="row g-4">
             @forelse ($exams as $exam)
-                <div class="col-md-6 col-lg-4">
-                    <x-exam-card :exam="$exam" />
+                <div class="col-md-6 col-lg-3">
+                    <x-exam-card :exam="$exam" :index="$loop->index" />
                 </div>
             @empty
                 <div class="col-12 text-center text-muted py-5">

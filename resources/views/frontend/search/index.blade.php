@@ -28,7 +28,7 @@
             <div class="row g-4">
                 @forelse ($exams as $exam)
                     <div class="col-md-6 col-lg-4">
-                        <x-exam-card :exam="$exam" />
+                        <x-exam-card :exam="$exam" :index="$loop->index" />
                     </div>
                 @empty
                     <p class="text-muted">No exams matched "{{ $keyword }}".</p>
