@@ -14,6 +14,7 @@ class SitemapController extends Controller
         $urls = [
             ['loc' => route('home'), 'priority' => '1.0', 'changefreq' => 'daily'],
             ['loc' => route('certificates.index'), 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['loc' => route('exams.index'), 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['loc' => route('guide'), 'priority' => '0.5', 'changefreq' => 'monthly'],
         ];
 

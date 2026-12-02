@@ -81,25 +81,7 @@
         </div>
     </section>
 
-    @if ($featuredExams->isNotEmpty())
-        <section class="container py-5">
-            <div class="section-head">
-                <div>
-                    <h2 class="section-title">Top offers</h2>
-                    <p class="section-subtitle mb-0">Our most popular exam vouchers right now.</p>
-                </div>
-            </div>
-            <div class="row g-4">
-                @foreach ($featuredExams as $exam)
-                    <div class="col-md-6 col-lg-3">
-                        <x-exam-card :exam="$exam" />
-                    </div>
-                @endforeach
-            </div>
-        </section>
-    @endif
-
-    <section class="container py-5 {{ $featuredExams->isNotEmpty() ? 'pt-0' : '' }}">
+    <section class="container py-5">
         <div class="section-head">
             <div>
                 <h2 class="section-title">Browse by certification</h2>
@@ -117,6 +99,25 @@
             @endforelse
         </div>
     </section>
+
+    @if ($featuredExams->isNotEmpty())
+        <section class="container py-5 pt-0">
+            <div class="section-head">
+                <div>
+                    <h2 class="section-title">Top offers</h2>
+                    <p class="section-subtitle mb-0">Our most popular exam vouchers right now.</p>
+                </div>
+                <a href="{{ route('exams.index') }}" class="section-link">View all <i class="fa-solid fa-arrow-right ms-1"></i></a>
+            </div>
+            <div class="row g-4">
+                @foreach ($featuredExams as $exam)
+                    <div class="col-md-6 col-lg-3">
+                        <x-exam-card :exam="$exam" />
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     {{-- How it works --}}
     <section class="section-soft py-5">

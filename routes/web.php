@@ -17,6 +17,7 @@ Route::get('/guide', [PageController::class, 'guide'])->name('guide');
 Route::get('/certificates', [CertificateController::class, 'index'])->name('certificates.index');
 Route::get('/certificates/{certificate:slug}', [CertificateController::class, 'show'])->name('certificates.show');
 
+Route::get('/vouchers', [ExamController::class, 'index'])->name('exams.index');
 Route::get('/exams/{exam:slug}', [ExamController::class, 'show'])->name('exams.show');
 Route::get('/exams/{exam:slug}/dumps', [ExamController::class, 'dumps'])->name('exams.dumps');
 

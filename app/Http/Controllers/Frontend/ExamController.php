@@ -17,6 +17,27 @@ use Illuminate\View\View;
 
 class ExamController extends Controller
 {
+    public function index(Request $request): View
+    {
+        $query = Exam::with('certificate')->active();
+
+        if ($search = trim((string) $request->input('search'))) {
+            $query->where('title', 'like', "%{$search}%");
+        }
+
+        $sort = $request->input('sort', 'popular');
+        match ($sort) {
+            'newest' => $query->latest(),
+            'price_low' => $query->orderBy('discounted_price'),
+            'price_high' => $query->orderByDesc('discounted_price'),
+            default => $query->ordered(),
+        };
+
+        $exams = $query->paginate(12)->withQueryString();
+
+        return view('frontend.exams.index', compact('exams', 'search', 'sort'));
+    }
+
     public function show(Exam $exam): View
     {
         abort_unless($exam->status, 404);

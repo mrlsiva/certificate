@@ -79,6 +79,7 @@
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}">Home</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('certificates.index') }}">Certificates</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('exams.index') }}">Vouchers</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#faqs">FAQs</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#contact">Contact</a></li>
                     @auth('customer')
@@ -120,10 +121,10 @@
                     <label class="exam-view-option">
                         <input type="radio" name="examViewOption" value="details" checked>
                         <span class="exam-view-option-body">
-                            <i class="fa-solid fa-circle-info"></i>
+                            <i class="fa-solid fa-ticket"></i>
                             <span>
-                                <strong>View Details</strong>
-                                <small class="d-block text-muted">Exam overview, pricing &amp; FAQs</small>
+                                <strong>Vouchers</strong>
+                                <small class="d-block text-muted">Buy exam voucher at a discounted price</small>
                             </span>
                         </span>
                     </label>
@@ -170,6 +171,7 @@
                     <ul class="list-unstyled small">
                         <li class="mb-2"><a href="{{ route('home') }}">Home</a></li>
                         <li class="mb-2"><a href="{{ route('certificates.index') }}">Certificates</a></li>
+                        <li class="mb-2"><a href="{{ route('exams.index') }}">Vouchers</a></li>
                         <li class="mb-2"><a href="{{ route('search.index') }}">Search</a></li>
                     </ul>
                 </div>
