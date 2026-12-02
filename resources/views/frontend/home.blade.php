@@ -59,6 +59,25 @@
         </div>
     </section>
 
+    <section class="container py-5">
+        <div class="section-head">
+            <div>
+                <h2 class="section-title">Browse by certification</h2>
+                <p class="section-subtitle mb-0">Pick your vendor to see every available exam voucher.</p>
+            </div>
+            <a href="{{ route('certificates.index') }}" class="section-link">View all <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-4">
+            @forelse ($popularCertificates as $certificate)
+                <div class="col-6 col-md-4 col-lg-3">
+                    <x-certificate-card :certificate="$certificate" />
+                </div>
+            @empty
+                <p class="text-muted">No certificates available yet.</p>
+            @endforelse
+        </div>
+    </section>
+
     {{-- Stats (all from live data) --}}
     <section class="container">
         <div class="stat-strip">
@@ -81,27 +100,8 @@
         </div>
     </section>
 
-    <section class="container py-5">
-        <div class="section-head">
-            <div>
-                <h2 class="section-title">Browse by certification</h2>
-                <p class="section-subtitle mb-0">Pick your vendor to see every available exam voucher.</p>
-            </div>
-            <a href="{{ route('certificates.index') }}" class="section-link">View all <i class="fa-solid fa-arrow-right ms-1"></i></a>
-        </div>
-        <div class="row g-4">
-            @forelse ($popularCertificates as $certificate)
-                <div class="col-sm-6 col-lg-3">
-                    <x-certificate-card :certificate="$certificate" />
-                </div>
-            @empty
-                <p class="text-muted">No certificates available yet.</p>
-            @endforelse
-        </div>
-    </section>
-
     @if ($featuredExams->isNotEmpty())
-        <section class="container py-5 pt-0">
+        <section class="container py-5">
             <div class="section-head">
                 <div>
                     <h2 class="section-title">Top offers</h2>

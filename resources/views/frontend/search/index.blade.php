@@ -16,7 +16,7 @@
             <h4 class="mb-3">Certificates ({{ $certificates->count() }})</h4>
             <div class="row g-4 mb-5">
                 @forelse ($certificates as $certificate)
-                    <div class="col-md-6 col-lg-4">
+                    <div class="col-6 col-md-4 col-lg-3">
                         <x-certificate-card :certificate="$certificate" />
                     </div>
                 @empty

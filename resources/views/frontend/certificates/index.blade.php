@@ -24,7 +24,7 @@
     <section class="container py-5">
         <div class="row g-4">
             @forelse ($certificates as $certificate)
-                <div class="col-md-6 col-lg-4">
+                <div class="col-6 col-md-4 col-lg-3">
                     <x-certificate-card :certificate="$certificate" />
                 </div>
             @empty

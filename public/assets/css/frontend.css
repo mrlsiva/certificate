@@ -82,6 +82,136 @@ a {
     box-shadow: 0 15px 30px rgba(17, 24, 39, .08);
 }
 
+/* Certificate tile: logo card, corner ribbon, CTA on hover */
+.cert-tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 170px;
+    padding: 1rem 1.25rem 1.5rem;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 1rem;
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--brand-dark);
+    transition: background-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+
+.cert-tile:hover, .cert-tile:focus-visible {
+    background: #f1f2f9;
+    transform: translateY(-3px);
+    box-shadow: 0 18px 35px -22px rgba(30, 27, 75, .45);
+    color: var(--brand-dark);
+}
+
+.cert-tile-ribbon {
+    position: absolute;
+    top: 1.6rem;
+    left: -2.6rem;
+    width: 11rem;
+    padding: .3rem 0;
+    transform: rotate(-45deg);
+    background: #2b3a8f;
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .35);
+    z-index: 1;
+}
+
+.cert-tile-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .85rem;
+    max-width: 100%;
+    transition: transform .25s ease;
+}
+
+.cert-tile-logo img {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.cert-tile-icon {
+    font-size: 2.4rem;
+    color: var(--brand-primary);
+}
+
+.cert-tile-name {
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    line-height: 1.15;
+    color: var(--brand-dark);
+    overflow-wrap: anywhere;
+}
+
+.cert-tile:hover .cert-tile-logo, .cert-tile:focus-visible .cert-tile-logo { transform: translateY(-1rem); }
+
+.cert-tile-cta {
+    position: absolute;
+    left: 50%;
+    bottom: .9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .4rem .45rem .4rem 1.25rem;
+    border-radius: 999px;
+    background: #2b3a8f;
+    color: #fff;
+    font-size: .95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 10px 20px -10px rgba(30, 27, 75, .7);
+    opacity: 0;
+    transform: translate(-50%, 1rem);
+    transition: opacity .25s ease, transform .25s ease;
+}
+
+.cert-tile-cta-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: #fff;
+    color: #2b3a8f;
+    font-size: .75rem;
+}
+
+.cert-tile:hover .cert-tile-cta, .cert-tile:focus-visible .cert-tile-cta {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* Touch screens have no hover: keep the button visible. */
+@media (hover: none) {
+    .cert-tile-cta { opacity: 1; transform: translate(-50%, 0); }
+    .cert-tile-logo { transform: translateY(-1rem); }
+}
+
+/* Two tiles per row on phones: stack logo over name and shrink everything. */
+@media (max-width: 767.98px) {
+    .cert-tile { height: 150px; padding: .75rem .75rem 1.25rem; }
+    .cert-tile-logo { flex-direction: column; gap: .4rem; text-align: center; }
+    .cert-tile-logo img { width: 40px; height: 40px; }
+    .cert-tile-icon { font-size: 1.8rem; }
+    .cert-tile-name { font-size: 1rem; }
+    .cert-tile-ribbon { top: 1rem; left: -2.9rem; width: 9rem; font-size: .62rem; padding: .2rem 0; }
+    .cert-tile-cta { bottom: .6rem; gap: .4rem; padding: .25rem .3rem .25rem .8rem; font-size: .78rem; }
+    .cert-tile-cta-icon { width: 1.4rem; height: 1.4rem; font-size: .6rem; }
+}
+
 .certificate-logo-wrap {
     width: 64px;
     height: 64px;
@@ -711,7 +841,7 @@ footer.site-footer a:hover {
         radial-gradient(circle at 85% 10%, rgba(245, 158, 11, .18), transparent 40%),
         linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%);
     color: #fff;
-    padding: 4rem 0 6rem;
+    padding: 4rem 0;
 }
 
 .home-hero-eyebrow {
@@ -806,19 +936,22 @@ footer.site-footer a:hover {
 .stat-strip {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    background: #fff;
-    border: 1px solid #eef0f5;
+    background:
+        radial-gradient(circle at 90% 0%, rgba(245, 158, 11, .22), transparent 45%),
+        linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%);
+    border: 0;
     border-radius: 1rem;
-    box-shadow: 0 15px 35px -20px rgba(17, 24, 39, .25);
-    margin-top: -3rem;
+    box-shadow: 0 20px 40px -22px rgba(49, 46, 129, .6);
+    margin-top: 0;
     position: relative;
     overflow: hidden;
 }
 
-.stat-item { padding: 1.4rem 1rem; text-align: center; }
-.stat-item + .stat-item { border-left: 1px solid #eef0f5; }
-.stat-value { font-size: 1.5rem; font-weight: 800; color: var(--brand-primary); }
-.stat-label { font-size: .85rem; color: #6b7280; }
+.stat-item { padding: 1.6rem 1rem; text-align: center; }
+.stat-item + .stat-item { border-left: 1px solid rgba(255, 255, 255, .14); }
+.stat-value { font-size: 1.6rem; font-weight: 800; color: #fff; }
+.stat-item:nth-child(3) .stat-value { color: #fbbf24; }
+.stat-label { font-size: .85rem; color: rgba(255, 255, 255, .72); }
 
 /* Steps & trust */
 .step-card, .trust-card {
@@ -1036,7 +1169,7 @@ footer.site-footer a:hover {
 .whatsapp-float:hover { color: #fff; transform: scale(1.06); }
 
 @media (max-width: 991.98px) {
-    .home-hero { padding: 3rem 0 5rem; }
+    .home-hero { padding: 3rem 0; }
     .price-panel { position: static; }
     body.has-buy-bar { padding-bottom: 4.5rem; }
     body.has-buy-bar .whatsapp-float { bottom: 5.5rem; }
@@ -1045,7 +1178,7 @@ footer.site-footer a:hover {
 @media (max-width: 767.98px) {
     .stat-strip { grid-template-columns: repeat(2, 1fr); }
     .stat-item:nth-child(3) { border-left: 0; }
-    .stat-item:nth-child(n+3) { border-top: 1px solid #eef0f5; }
+    .stat-item:nth-child(n+3) { border-top: 1px solid rgba(255, 255, 255, .14); }
     .section-head { align-items: flex-start; flex-direction: column; gap: .5rem; }
     .contact-band { padding: 1.5rem; }
     .home-search .btn { padding-left: 1rem; padding-right: 1rem; }
