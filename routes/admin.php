@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\TrainingController;
 use App\Http\Controllers\Admin\TrainingEnquiryController;
+use App\Http\Controllers\Admin\TrainingImportController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -43,6 +44,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('banners', BannerController::class)->except(['show']);
         Route::post('banners/{banner}/toggle-status', [BannerController::class, 'toggleStatus'])->name('banners.toggle-status');
 
+        Route::get('trainings/import', [TrainingImportController::class, 'create'])->name('trainings.import');
+        Route::get('trainings/import/template', [TrainingImportController::class, 'template'])->name('trainings.import.template');
+        Route::post('trainings/import/preview', [TrainingImportController::class, 'preview'])->name('trainings.import.preview');
+        Route::post('trainings/import', [TrainingImportController::class, 'store'])->name('trainings.import.store');
         Route::resource('trainings', TrainingController::class)->except(['show']);
         Route::post('trainings/{training}/toggle-status', [TrainingController::class, 'toggleStatus'])->name('trainings.toggle-status');
 

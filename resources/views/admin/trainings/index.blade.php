@@ -4,9 +4,14 @@
             <h5 class="mb-0">IT Training Courses</h5>
             <small class="text-muted">Active courses are listed on the public <a href="{{ route('trainings.index') }}" target="_blank">IT Training</a> page. Featured courses show first.</small>
         </div>
-        <a href="{{ route('admin.trainings.create') }}" class="btn btn-primary">
-            <i class="fa-solid fa-plus me-1"></i> Add Training
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('admin.trainings.import') }}" class="btn btn-outline-primary">
+                <i class="fa-solid fa-file-import me-1"></i> Bulk Import
+            </a>
+            <a href="{{ route('admin.trainings.create') }}" class="btn btn-primary">
+                <i class="fa-solid fa-plus me-1"></i> Add Training
+            </a>
+        </div>
     </div>
 
     <div class="card">
