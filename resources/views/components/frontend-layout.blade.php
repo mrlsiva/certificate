@@ -80,7 +80,7 @@
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}">Home</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('certificates.index') }}">Certificates</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('exams.index') }}">Vouchers</a></li>
-                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('trainings.*') ? 'active' : '' }}" href="{{ route('trainings.index') }}" @if (request()->routeIs('trainings.*')) aria-current="page" @endif>IT Training</a></li>
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('trainings.*') ? 'active' : '' }}" href="{{ route('trainings.index') }}" @if (request()->routeIs('trainings.*')) aria-current="page" @endif>IT Training<span class="nav-new-badge" aria-label="new">New</span></a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#faqs">FAQs</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#contact">Contact</a></li>
                     @auth('customer')
