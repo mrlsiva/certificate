@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Certificate;
 use App\Models\Exam;
+use App\Models\Training;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
@@ -15,11 +16,16 @@ class SitemapController extends Controller
             ['loc' => route('home'), 'priority' => '1.0', 'changefreq' => 'daily'],
             ['loc' => route('certificates.index'), 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['loc' => route('exams.index'), 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['loc' => route('trainings.index'), 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['loc' => route('guide'), 'priority' => '0.5', 'changefreq' => 'monthly'],
         ];
 
         foreach (Certificate::active()->ordered()->get() as $certificate) {
             $urls[] = ['loc' => route('certificates.show', $certificate), 'lastmod' => $certificate->updated_at, 'priority' => '0.7', 'changefreq' => 'weekly'];
+        }
+
+        foreach (Training::active()->ordered()->get() as $training) {
+            $urls[] = ['loc' => route('trainings.show', $training), 'lastmod' => $training->updated_at, 'priority' => '0.7', 'changefreq' => 'weekly'];
         }
 
         $exams = Exam::active()->ordered()->with(['questions' => fn ($q) => $q->select('id', 'exam_id', 'question', 'updated_at')])->get();

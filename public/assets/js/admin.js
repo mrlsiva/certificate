@@ -13,7 +13,8 @@ $(function () {
         });
     }
 
-    $('.js-delete-form').on('submit', function (e) {
+    // Delegated so rows DataTables draws later are covered too.
+    $(document).on('submit', '.js-delete-form', function (e) {
         e.preventDefault();
         var form = this;
 
@@ -31,7 +32,7 @@ $(function () {
         });
     });
 
-    $('.js-toggle-status').on('change', function () {
+    $(document).on('change', '.js-toggle-status', function () {
         var url = $(this).data('url');
         var checkbox = $(this);
 

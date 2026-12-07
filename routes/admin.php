@@ -12,6 +12,8 @@ use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\TrainingController;
+use App\Http\Controllers\Admin\TrainingEnquiryController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -40,6 +42,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::resource('banners', BannerController::class)->except(['show']);
         Route::post('banners/{banner}/toggle-status', [BannerController::class, 'toggleStatus'])->name('banners.toggle-status');
+
+        Route::resource('trainings', TrainingController::class)->except(['show']);
+        Route::post('trainings/{training}/toggle-status', [TrainingController::class, 'toggleStatus'])->name('trainings.toggle-status');
+
+        Route::get('training-enquiries', [TrainingEnquiryController::class, 'index'])->name('training-enquiries.index');
+        Route::put('training-enquiries/{enquiry}/status', [TrainingEnquiryController::class, 'updateStatus'])->name('training-enquiries.update-status');
+        Route::delete('training-enquiries/{enquiry}', [TrainingEnquiryController::class, 'destroy'])->name('training-enquiries.destroy');
 
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');

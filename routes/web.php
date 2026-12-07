@@ -8,6 +8,7 @@ use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\PageController;
 use App\Http\Controllers\Frontend\SearchController;
 use App\Http\Controllers\Frontend\SitemapController;
+use App\Http\Controllers\Frontend\TrainingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -26,6 +27,10 @@ Route::get('/exams/{exam:slug}/dumps/{question}/{slug?}', [ExamController::class
     ->scopeBindings()
     ->whereNumber('question')
     ->name('exams.questions.show');
+
+Route::get('/it-training', [TrainingController::class, 'index'])->name('trainings.index');
+Route::post('/it-training/enquiry', [TrainingController::class, 'enquire'])->middleware('throttle:5,1')->name('trainings.enquire');
+Route::get('/it-training/{training:slug}', [TrainingController::class, 'show'])->name('trainings.show');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');

@@ -80,6 +80,7 @@
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}">Home</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('certificates.index') }}">Certificates</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('exams.index') }}">Vouchers</a></li>
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('trainings.*') ? 'active' : '' }}" href="{{ route('trainings.index') }}" @if (request()->routeIs('trainings.*')) aria-current="page" @endif>IT Training</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#faqs">FAQs</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#contact">Contact</a></li>
                     @auth('customer')
@@ -158,7 +159,7 @@
             <div class="row g-4">
                 <div class="col-lg-4">
                     <img src="{{ asset('assets/img/logo-white.png') }}" alt="{{ $setting->site_name }}" class="site-logo-footer" width="182" height="44" loading="lazy">
-                    <p class="small mt-3">Your trusted marketplace for professional certifications and exams. Learn, get certified, and advance your career.</p>
+                    <p class="small mt-3">Your trusted partner for IT certification vouchers and hands-on IT training. Learn, get certified, and advance your career.</p>
                     <div class="d-flex gap-3 fs-5">
                         @if ($setting->facebook_url)<a href="{{ $setting->facebook_url }}" target="_blank"><i class="fa-brands fa-facebook"></i></a>@endif
                         @if ($setting->twitter_url)<a href="{{ $setting->twitter_url }}" target="_blank"><i class="fa-brands fa-twitter"></i></a>@endif
@@ -172,6 +173,7 @@
                         <li class="mb-2"><a href="{{ route('home') }}">Home</a></li>
                         <li class="mb-2"><a href="{{ route('certificates.index') }}">Certificates</a></li>
                         <li class="mb-2"><a href="{{ route('exams.index') }}">Vouchers</a></li>
+                        <li class="mb-2"><a href="{{ route('trainings.index') }}">IT Training</a></li>
                         <li class="mb-2"><a href="{{ route('search.index') }}">Search</a></li>
                     </ul>
                 </div>

@@ -36,6 +36,12 @@
                 <a class="nav-link {{ request()->routeIs('admin.banners.*') ? 'active' : '' }}" href="{{ route('admin.banners.index') }}">
                     <i class="fa-solid fa-images"></i> Banners
                 </a>
+                <a class="nav-link {{ request()->routeIs('admin.trainings.*') ? 'active' : '' }}" href="{{ route('admin.trainings.index') }}">
+                    <i class="fa-solid fa-chalkboard-user"></i> IT Trainings
+                </a>
+                <a class="nav-link {{ request()->routeIs('admin.training-enquiries.*') ? 'active' : '' }}" href="{{ route('admin.training-enquiries.index') }}">
+                    <i class="fa-solid fa-envelope-open-text"></i> Training Enquiries
+                </a>
                 <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">
                     <i class="fa-solid fa-cart-shopping"></i> Orders
                 </a>
